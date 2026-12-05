@@ -19,6 +19,7 @@ using WebCarWash.Infrastructure.Repositories;
 using WebCarWash.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
 // Register controllers with JSON camelCase formatting
 builder.Services.AddControllers()
@@ -213,11 +214,11 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<CarWashDbContext>();
     try
     {
-        await DbInitializer.SeedAsync(context);
+        await DbInitializer.SeedAsync(context, builder.Configuration);
     }
     catch (Exception ex)
     {
-        app.Logger.LogWarning(ex, "Could not initialize/seed database on startup. Service fallback mock data will be used.");
+        app.Logger.LogWarning(ex, "Could not initialize/seed database on startup.");
     }
 }
 

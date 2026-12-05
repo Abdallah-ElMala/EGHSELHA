@@ -69,8 +69,8 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     const res = await authApi.login(email, password);
 
-    // If 2FA is required, return response without saving full tokens yet
-    if (res.requiresTwoFactor) {
+    // If 2FA or Email Confirmation is required, return response without saving tokens yet
+    if (res.requiresTwoFactor || res.requiresEmailConfirmation) {
       return res;
     }
 

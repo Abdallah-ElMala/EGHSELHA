@@ -29,8 +29,8 @@ namespace WebCarWash.API.Controllers
         /// </summary>
         private Guid GetEffectiveCustomerId(Guid? requestedCustomerId = null)
         {
-            // If user is Admin, they can access requested customer or fallback
-            if (User.IsInRole("Admin") && requestedCustomerId.HasValue && requestedCustomerId.Value != Guid.Empty)
+            // If user is Admin, they can access a specifically requested customer
+            if ((User.IsInRole("Admin") || User.IsInRole("ADMIN")) && requestedCustomerId.HasValue && requestedCustomerId.Value != Guid.Empty)
             {
                 return requestedCustomerId.Value;
             }
@@ -41,8 +41,7 @@ namespace WebCarWash.API.Controllers
                 return id;
             }
 
-            // Fallback for demo header if present and no claims (or local dev)
-            return requestedCustomerId ?? DefaultDemoCustomerId;
+            throw new UnauthorizedAccessException("Authenticated user identity claim is missing.");
         }
 
         private bool IsAdmin() => User.IsInRole("Admin");

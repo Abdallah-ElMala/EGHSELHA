@@ -166,7 +166,7 @@ export default function Register() {
         setOtpMessage({
           type: 'info',
           text: res.devCode
-            ? `Verification code sent to your email! (Test Code: ${res.devCode})`
+            ? `Verification code sent to your email. Code: ${res.devCode}`
             : 'A 6-digit verification code has been sent to your email (valid for 2 minutes).'
         });
       } else {
@@ -214,7 +214,7 @@ export default function Register() {
       setOtpMessage({
         type: 'success',
         text: res?.devCode
-          ? `A new code has been sent! (Test Code: ${res.devCode})`
+          ? `A new code has been sent. Code: ${res.devCode}`
           : 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).'
       });
     } catch (err) {

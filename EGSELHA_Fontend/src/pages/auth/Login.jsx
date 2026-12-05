@@ -43,7 +43,7 @@ const fieldLabelStyle = {
 };
 
 export default function Login() {
-  const { login, verifyTwoFactor, forgotPassword, verifyResetCode, resetPassword } = useAuth();
+  const { login, verifyTwoFactor, confirmEmail, sendEmailConfirmation, forgotPassword, verifyResetCode, resetPassword } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -57,6 +57,12 @@ export default function Login() {
   const [twoFactorCode, setTwoFactorCode] = useState('');
   const [twoFactorEmail, setTwoFactorEmail] = useState('');
 
+  // Unconfirmed Email OTP Challenge State
+  const [emailVerifyActive, setEmailVerifyActive] = useState(false);
+  const [emailVerifyTarget, setEmailVerifyTarget] = useState('');
+  const [emailVerifyCode, setEmailVerifyCode] = useState('');
+  const [emailVerifyTimer, setEmailVerifyTimer] = useState(120);
+
   // Forgot Password Modal State
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotStep, setForgotStep] = useState(1);
@@ -67,7 +73,7 @@ export default function Login() {
   const [forgotMessage, setForgotMessage] = useState(null);
   const [forgotResendTimer, setForgotResendTimer] = useState(0);
 
-  // Resend countdown timer
+  // Resend countdown timer (Forgot Password)
   useEffect(() => {
     if (forgotResendTimer <= 0) return;
     const interval = setInterval(() => {
@@ -76,41 +82,14 @@ export default function Login() {
     return () => clearInterval(interval);
   }, [forgotResendTimer]);
 
-  const demoAccounts = [
-    {
-      role: 'Customer',
-      badge: 'Customer',
-      email: 'ahmed.khaled@example.com',
-      pass: 'demo123',
-      icon: User
-    },
-    {
-      role: 'Technician',
-      badge: 'Technician',
-      email: 'mostafa.ali@email.com',
-      pass: 'demo123',
-      icon: Wrench
-    },
-    {
-      role: 'Admin',
-      badge: 'Admin',
-      email: 'admin@eghselha.com',
-      pass: 'admin123',
-      icon: ShieldCheck
-    }
-  ];
-
-  const handleDemoFill = (acc) => {
-    setForm({ email: acc.email, password: acc.pass });
-    setErrors({});
-    if (location.state?.from) {
-      location.state.from = null;
-    }
-    setGlobalMessage({
-      type: 'info',
-      text: `Selected demo account: ${acc.role}.`
-    });
-  };
+  // 2-minute countdown timer (Email Confirmation)
+  useEffect(() => {
+    if (!emailVerifyActive || emailVerifyTimer <= 0) return;
+    const interval = setInterval(() => {
+      setEmailVerifyTimer((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [emailVerifyActive, emailVerifyTimer]);
 
   const handleInputChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -170,6 +149,21 @@ export default function Login() {
     try {
       const res = await login(form.email.trim(), form.password);
 
+      if (res.requiresEmailConfirmation) {
+        setEmailVerifyActive(true);
+        setEmailVerifyTarget(res.email || form.email.trim());
+        setEmailVerifyCode('');
+        setEmailVerifyTimer(120);
+        setGlobalMessage({
+          type: 'info',
+          text: res.devCode
+            ? `Please verify your email first. Verification code: ${res.devCode}`
+            : 'Please verify your email first. A 6-digit code has been sent to your email (valid for 2 minutes).'
+        });
+        setLoading(false);
+        return;
+      }
+
       if (res.requiresTwoFactor) {
         setTwoFactorActive(true);
         setTwoFactorEmail(form.email.trim());
@@ -209,6 +203,44 @@ export default function Login() {
       redirectAfterLogin(res.user?.role);
     } catch (err) {
       setErrors({ twoFactorCode: err.message || 'Invalid or expired verification code.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmEmailLogin = async (e) => {
+    e.preventDefault();
+    if (!emailVerifyCode || emailVerifyCode.trim().length !== 6) {
+      setErrors({ emailVerifyCode: 'Please enter the 6-digit verification code.' });
+      return;
+    }
+    setLoading(true);
+    setGlobalMessage(null);
+    try {
+      const res = await confirmEmail(emailVerifyTarget, emailVerifyCode.trim());
+      redirectAfterLogin(res.user?.role);
+    } catch (err) {
+      setErrors({ emailVerifyCode: err.message || 'Invalid or expired verification code.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendEmailConfirm = async () => {
+    if (emailVerifyTimer > 0 || loading) return;
+    setLoading(true);
+    setGlobalMessage(null);
+    try {
+      const res = await sendEmailConfirmation(emailVerifyTarget);
+      setEmailVerifyTimer(120);
+      setGlobalMessage({
+        type: 'info',
+        text: res?.devCode
+          ? `A new verification code has been sent. Code: ${res.devCode}`
+          : 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).'
+      });
+    } catch (err) {
+      setGlobalMessage({ type: 'error', text: err.message || 'Failed to resend code.' });
     } finally {
       setLoading(false);
     }
@@ -477,62 +509,6 @@ export default function Login() {
             Enter your credentials to access your portal.
           </p>
 
-          {/* Quick Demo Accounts */}
-          <div
-            style={{
-              background: 'var(--alabaster-raised)',
-              border: '1px solid var(--hairline-light)',
-              borderRadius: '14px',
-              padding: '12px',
-              marginBottom: '24px'
-            }}
-          >
-            <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
-                Quick demo access
-              </span>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-              {demoAccounts.map((acc) => {
-                const Icon = acc.icon;
-                const isActive = form.email === acc.email;
-                return (
-                  <button
-                    key={acc.badge}
-                    type="button"
-                    onClick={() => handleDemoFill(acc)}
-                    style={{
-                      border: isActive ? '1px solid var(--bronze)' : '1px solid var(--hairline-light)',
-                      background: isActive ? 'var(--bronze-soft)' : '#ffffff',
-                      borderRadius: '10px',
-                      padding: '10px 8px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '5px',
-                      transition: 'border-color 180ms var(--ease-luxury), background-color 180ms var(--ease-luxury), transform 180ms var(--ease-luxury)'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--bronze)';
-                      e.currentTarget.style.transform = 'translateY(-1px)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = isActive ? 'var(--bronze)' : 'var(--hairline-light)';
-                      e.currentTarget.style.transform = 'translateY(0)';
-                    }}
-                  >
-                    <Icon size={15} strokeWidth={1.7} color={isActive ? 'var(--bronze)' : 'var(--ink-secondary)'} />
-                    <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--ink-primary)' }}>
-                      {acc.badge}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Global Alert Notification */}
           {globalMessage && (
             <div
@@ -558,8 +534,127 @@ export default function Login() {
             </div>
           )}
 
-          {/* 2FA Form or Standard Login Form */}
-          {twoFactorActive ? (
+          {/* Email Confirmation Challenge, 2FA Challenge, or Standard Login Form */}
+          {emailVerifyActive ? (
+            <form onSubmit={handleConfirmEmailLogin} style={{ display: 'grid', gap: '16px' }}>
+              <div
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid var(--hairline-light)',
+                  borderRadius: '14px',
+                  padding: '20px',
+                  textAlign: 'center'
+                }}
+              >
+                <ShieldCheck size={28} strokeWidth={1.6} color="var(--bronze)" style={{ margin: '0 auto 10px' }} />
+                <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink-primary)', marginBottom: '6px' }}>
+                  Verify your email
+                </div>
+                <p style={{ fontSize: '13px', color: 'var(--ink-secondary)', margin: 0, lineHeight: 1.5 }}>
+                  Enter the 6-digit code sent to <strong>{emailVerifyTarget}</strong>.
+                </p>
+              </div>
+
+              <div>
+                <label style={fieldLabelStyle}>Verification code</label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={emailVerifyCode}
+                  onChange={(e) => {
+                    setEmailVerifyCode(e.target.value.replace(/\D/g, ''));
+                    setErrors({});
+                  }}
+                  placeholder="123456"
+                  dir="ltr"
+                  autoFocus
+                  style={{
+                    ...lightInputStyle(errors.emailVerifyCode),
+                    textAlign: 'center',
+                    fontSize: '20px',
+                    letterSpacing: '8px',
+                    fontWeight: 600
+                  }}
+                />
+                <FieldError error={errors.emailVerifyCode} />
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '10px 14px',
+                  background: 'rgba(0, 0, 0, 0.03)',
+                  borderRadius: '8px',
+                  fontSize: '12px'
+                }}
+              >
+                <span style={{ color: 'var(--ink-secondary)' }}>
+                  {emailVerifyTimer > 0 ? 'Code expires in:' : 'Code expired'}
+                </span>
+                {emailVerifyTimer > 0 ? (
+                  <span style={{ color: 'var(--bronze-dark)', fontWeight: 600 }}>
+                    {String(Math.floor(emailVerifyTimer / 60)).padStart(2, '0')}:
+                    {String(emailVerifyTimer % 60).padStart(2, '0')}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleResendEmailConfirm}
+                    disabled={loading}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#2563eb',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      padding: 0,
+                      textDecoration: 'underline'
+                    }}
+                  >
+                    Resend code now
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading || emailVerifyCode.length !== 6 || emailVerifyTimer === 0}
+                className="lx-btn lx-glass-btn lx-glass-obsidian"
+                style={{
+                  width: '100%',
+                  minHeight: '48px',
+                  borderRadius: '999px',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  opacity: loading || emailVerifyCode.length !== 6 || emailVerifyTimer === 0 ? 0.65 : 1,
+                  cursor: loading || emailVerifyCode.length !== 6 || emailVerifyTimer === 0 ? 'not-allowed' : 'pointer'
+                }}
+              >
+                <span>{loading ? 'Verifying…' : 'Verify & sign in'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setEmailVerifyActive(false);
+                  setGlobalMessage(null);
+                  setErrors({});
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--ink-secondary)',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  padding: '6px'
+                }}
+              >
+                Back to sign in
+              </button>
+            </form>
+          ) : twoFactorActive ? (
             <form onSubmit={handleVerify2FA} style={{ display: 'grid', gap: '18px' }}>
               <div
                 style={{

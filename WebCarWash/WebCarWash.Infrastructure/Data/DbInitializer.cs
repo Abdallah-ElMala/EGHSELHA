@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using WebCarWash.Domain.Entities;
 using WebCarWash.Domain.Enums;
 using WebCarWash.Infrastructure.Security;
@@ -11,7 +12,15 @@ namespace WebCarWash.Infrastructure.Data
 {
     public static class DbInitializer
     {
-        public static async Task SeedAsync(CarWashDbContext context)
+        private sealed class AdminSeedItem
+        {
+            public string FullName { get; set; } = "Admin Operations";
+            public string Email { get; set; } = string.Empty;
+            public string Phone { get; set; } = "+20 100 000 0001";
+            public string Password { get; set; } = string.Empty;
+        }
+
+        public static async Task SeedAsync(CarWashDbContext context, IConfiguration? configuration = null)
         {
             // Ensure Database is created / migrated
             await context.Database.EnsureCreatedAsync();
@@ -306,18 +315,83 @@ namespace WebCarWash.Infrastructure.Data
                 );
             }
 
-            if (!await context.Admins.AnyAsync())
+            // Seed Dedicated Admins from configuration (AdminSeed:Admins or ADMIN_EMAIL / ADMIN_PASSWORD env vars)
+            var configuredAdmins = new List<AdminSeedItem>();
+            if (configuration != null)
             {
-                context.Admins.Add(new Admin
+                foreach (var child in configuration.GetSection("AdminSeed:Admins").GetChildren())
                 {
-                    Id = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddd0001"),
-                    FullName = "Admin Operations",
-                    Email = "admin@eghselha.com",
-                    Phone = "+20 100 000 0001",
-                    PasswordHash = PasswordHasher.Hash("admin123"),
-                    Permissions = "FULL_ACCESS",
-                    LastLogin = DateTime.UtcNow
+                    configuredAdmins.Add(new AdminSeedItem
+                    {
+                        FullName = child["FullName"] ?? "Platform Admin",
+                        Email = child["Email"] ?? string.Empty,
+                        Phone = child["Phone"] ?? "+20 100 000 0001",
+                        Password = child["Password"] ?? string.Empty
+                    });
+                }
+            }
+            var envAdminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL");
+            var envAdminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
+            if (!string.IsNullOrWhiteSpace(envAdminEmail) && !string.IsNullOrWhiteSpace(envAdminPassword))
+            {
+                configuredAdmins.Add(new AdminSeedItem
+                {
+                    FullName = Environment.GetEnvironmentVariable("ADMIN_FULLNAME") ?? "Platform Admin",
+                    Email = envAdminEmail,
+                    Phone = Environment.GetEnvironmentVariable("ADMIN_PHONE") ?? "+20 100 000 0001",
+                    Password = envAdminPassword
                 });
+            }
+
+            foreach (var item in configuredAdmins)
+            {
+                if (string.IsNullOrWhiteSpace(item.Email) || string.IsNullOrWhiteSpace(item.Password))
+                {
+                    continue;
+                }
+
+                var normalizedEmail = item.Email.Trim().ToLowerInvariant();
+                var existingUser = await context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
+
+                if (existingUser == null)
+                {
+                    context.Admins.Add(new Admin
+                    {
+                        Id = Guid.NewGuid(),
+                        FullName = string.IsNullOrWhiteSpace(item.FullName) ? "Platform Admin" : item.FullName.Trim(),
+                        Email = normalizedEmail,
+                        Phone = string.IsNullOrWhiteSpace(item.Phone) ? "+20 100 000 0001" : item.Phone.Trim(),
+                        PasswordHash = PasswordHasher.Hash(item.Password),
+                        Role = UserRole.ADMIN,
+                        IsEmailConfirmed = true,
+                        IsPhoneVerified = true,
+                        Permissions = "FULL_ACCESS",
+                        LastLogin = DateTime.UtcNow
+                    });
+                }
+                else if (existingUser is Admin existingAdmin)
+                {
+                    existingAdmin.IsEmailConfirmed = true;
+                    existingAdmin.Role = UserRole.ADMIN;
+                    if (!PasswordHasher.Verify(item.Password, existingAdmin.PasswordHash))
+                    {
+                        existingAdmin.PasswordHash = PasswordHasher.Hash(item.Password);
+                    }
+                }
+                else
+                {
+                    // Existing non-Admin user with this email -> upgrade cleanly to Admin in TPT tables
+                    var newHash = PasswordHasher.Hash(item.Password);
+                    await context.Database.ExecuteSqlInterpolatedAsync($@"
+                        UPDATE [Users]
+                        SET [Role] = 'ADMIN', [IsEmailConfirmed] = 1, [PasswordHash] = {newHash}
+                        WHERE [Id] = {existingUser.Id};
+                        IF NOT EXISTS (SELECT 1 FROM [Admins] WHERE [Id] = {existingUser.Id})
+                        BEGIN
+                            INSERT INTO [Admins] ([Id], [Permissions], [LastLogin])
+                            VALUES ({existingUser.Id}, 'FULL_ACCESS', GETUTCDATE());
+                        END");
+                }
             }
 
             if (!await context.TechnicianApplications.AnyAsync())
@@ -339,6 +413,12 @@ namespace WebCarWash.Infrastructure.Data
             }
 
             await context.SaveChangesAsync();
+
+            var seedDemoData = bool.TryParse(configuration?["SeedDemoData"], out var parsedSeedDemo) && parsedSeedDemo;
+            if (!seedDemoData)
+            {
+                return;
+            }
 
             await UpgradeLegacyDemoPasswordsAsync(context);
 

@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using WebCarWash.Application.DTOs.Auth;
 using WebCarWash.Application.Interfaces;
@@ -25,10 +26,11 @@ namespace WebCarWash.Infrastructure.Services
         private readonly IJwtTokenGenerator _jwtTokenGenerator;
         private readonly IMapper _mapper;
         private readonly IEmailService _emailService;
+        private readonly IConfiguration _configuration;
         private readonly ILogger<AuthService> _logger;
         private static readonly HttpClient _httpClient = new();
 
-        // In-memory cache of demo users in case DB is unreachable
+        // Runtime-only fallback store (no hardcoded demo credentials)
         private static readonly ConcurrentDictionary<string, User> _fallbackUsers = new(StringComparer.OrdinalIgnoreCase);
 
         public AuthService(
@@ -36,64 +38,32 @@ namespace WebCarWash.Infrastructure.Services
             IJwtTokenGenerator jwtTokenGenerator,
             IMapper mapper,
             IEmailService emailService,
+            IConfiguration configuration,
             ILogger<AuthService> logger)
         {
             _unitOfWork = unitOfWork;
             _jwtTokenGenerator = jwtTokenGenerator;
             _mapper = mapper;
             _emailService = emailService;
+            _configuration = configuration;
             _logger = logger;
-
-            EnsureFallbackUsersInitialized();
         }
 
-        private static void EnsureFallbackUsersInitialized()
+        private bool IsDevelopmentEnvironment()
         {
-            if (!_fallbackUsers.IsEmpty) return;
+            var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            return string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase);
+        }
 
-            var admin = new Admin
+        private string? ResolveDevCode(bool emailSent, string code)
+        {
+            if (emailSent) return null;
+            var exposeWhenUnconfigured = bool.TryParse(_configuration["Auth:ExposeCodeWhenSmtpUnconfigured"], out var v) && v;
+            if (IsDevelopmentEnvironment() || exposeWhenUnconfigured)
             {
-                Id = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddd0001"),
-                FullName = "مدير المنصة (Admin)",
-                Email = "admin@eghselha.com",
-                Phone = "01000000001",
-                PasswordHash = PasswordHasher.Hash("admin123"),
-                Role = UserRole.ADMIN,
-                IsPhoneVerified = true,
-                IsEmailConfirmed = true
-            };
-            _fallbackUsers[admin.Email] = admin;
-
-            var customer = new Customer
-            {
-                Id = Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccc0001"),
-                FullName = "أحمد خالد (عميل تجريبي)",
-                Email = "ahmed.khaled@example.com",
-                Phone = "01009991111",
-                PasswordHash = PasswordHasher.Hash("demo123"),
-                Role = UserRole.CUSTOMER,
-                WalletBalance = 650f,
-                LoyaltyPoints = 120,
-                IsPhoneVerified = true,
-                IsEmailConfirmed = true
-            };
-            _fallbackUsers[customer.Email] = customer;
-
-            var tech = new Technician
-            {
-                Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
-                FullName = "مصطفى علي (فني محترف)",
-                Email = "mostafa.ali@email.com",
-                Phone = "01001234567",
-                PasswordHash = PasswordHasher.Hash("demo123"),
-                Role = UserRole.TECHNICIAN,
-                Rating = 4.9f,
-                TotalBalance = 2400f,
-                IsOnline = true,
-                IsPhoneVerified = true,
-                IsEmailConfirmed = true
-            };
-            _fallbackUsers[tech.Email] = tech;
+                return code;
+            }
+            return null;
         }
 
         public async Task<AuthResponseDto> LoginAsync(LoginRequestDto dto)
@@ -124,6 +94,45 @@ namespace WebCarWash.Infrastructure.Services
             if (user == null || !PasswordHasher.Verify(dto.Password, user.PasswordHash))
             {
                 return new AuthResponseDto { Success = false, Message = "بيانات الدخول غير صحيحة، يرجى التأكد من البريد وكلمة المرور." };
+            }
+
+            // Require Email Confirmation for non-Admin accounts before issuing JWT
+            if (!user.IsEmailConfirmed && user.Role != UserRole.ADMIN)
+            {
+                var otpCode = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+                user.EmailConfirmationToken = otpCode;
+                user.EmailConfirmationExpiry = DateTime.UtcNow.AddMinutes(2);
+
+                try
+                {
+                    _unitOfWork.Users.Update(user);
+                    await _unitOfWork.CompleteAsync();
+                }
+                catch
+                {
+                    _fallbackUsers[normalizedEmail] = user;
+                }
+
+                var emailSent = await _emailService.SendEmailAsync(
+                    user.Email,
+                    "رمز تأكيد البريد الإلكتروني - إغسلها",
+                    $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
+                    $"<h2 style='color: #0f172a;'>مرحباً {user.FullName}،</h2>" +
+                    $"<p style='color: #475569; font-size: 16px;'>يرجى تأكيد بريدك الإلكتروني لإكمال تسجيل الدخول. رمز التحقق الخاص بك هو:</p>" +
+                    $"<div style='margin: 20px 0; padding: 15px; background: #ffffff; border: 2px dashed #0d9488; border-radius: 8px; text-align: center; display: inline-block; min-width: 200px;'>" +
+                    $"<span style='font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #0d9488;'>{otpCode}</span>" +
+                    $"</div>" +
+                    $"<p style='color: #ef4444; font-weight: bold;'>تنبيه: هذا الرمز صالح لمدة دقيقتين فقط (2 minutes).</p>" +
+                    $"</div>");
+
+                return new AuthResponseDto
+                {
+                    Success = true,
+                    RequiresEmailConfirmation = true,
+                    Email = user.Email,
+                    DevCode = ResolveDevCode(emailSent, otpCode),
+                    Message = "يرجى تأكيد بريدك الإلكتروني أولاً. تم إرسال رمز تحقق (6 أرقام) إلى بريدك الإلكتروني، صالح لمدة دقيقتين."
+                };
             }
 
             // Two-Factor Authentication (2FA) Check
@@ -251,7 +260,7 @@ namespace WebCarWash.Infrastructure.Services
             }
 
             // Send Welcome & Confirmation Email with 6-digit code
-            await _emailService.SendEmailAsync(
+            var emailSent = await _emailService.SendEmailAsync(
                 customer.Email,
                 "رمز تأكيد البريد الإلكتروني - إغسلها",
                 $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
@@ -268,7 +277,7 @@ namespace WebCarWash.Infrastructure.Services
                 Success = true,
                 RequiresEmailConfirmation = true,
                 Email = customer.Email,
-                DevCode = otpCode,
+                DevCode = ResolveDevCode(emailSent, otpCode),
                 Message = "تم إنشاء الحساب بنجاح. تم إرسال كود التحقق (6 أرقام) إلى بريدك الإلكتروني، صالح لمدة دقيقتين."
             };
         }
@@ -337,7 +346,7 @@ namespace WebCarWash.Infrastructure.Services
             }
 
             // Send Confirmation Email
-            await _emailService.SendEmailAsync(
+            var emailSent = await _emailService.SendEmailAsync(
                 technician.Email,
                 "رمز تأكيد البريد الإلكتروني - إغسلها",
                 $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
@@ -354,7 +363,7 @@ namespace WebCarWash.Infrastructure.Services
                 Success = true,
                 RequiresEmailConfirmation = true,
                 Email = technician.Email,
-                DevCode = otpCode,
+                DevCode = ResolveDevCode(emailSent, otpCode),
                 Message = "تم إنشاء الحساب بنجاح. تم إرسال كود التحقق (6 أرقام) إلى بريدك الإلكتروني، صالح لمدة دقيقتين."
             };
         }
@@ -616,7 +625,7 @@ namespace WebCarWash.Infrastructure.Services
                 _fallbackUsers[normalizedEmail] = user;
             }
 
-            await _emailService.SendEmailAsync(
+            var emailSent = await _emailService.SendEmailAsync(
                 user.Email,
                 "رمز تأكيد البريد الإلكتروني الجديد - إغسلها",
                 $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
@@ -628,7 +637,7 @@ namespace WebCarWash.Infrastructure.Services
                 $"<p style='color: #ef4444; font-weight: bold;'>تنبيه: هذا الرمز صالح لمدة دقيقتين فقط (2 minutes).</p>" +
                 $"</div>");
 
-            return (true, "تم إرسال كود تحقق جديد إلى بريدك الإلكتروني (صالح لمدة دقيقتين).", code);
+            return (true, "تم إرسال كود تحقق جديد إلى بريدك الإلكتروني (صالح لمدة دقيقتين).", ResolveDevCode(emailSent, code));
         }
 
         public async Task<bool> ConfirmEmailAsync(ConfirmEmailDto dto)
@@ -725,7 +734,7 @@ namespace WebCarWash.Infrastructure.Services
                 _fallbackUsers[normalizedEmail] = user;
             }
 
-            await _emailService.SendEmailAsync(
+            var emailSent = await _emailService.SendEmailAsync(
                 user.Email,
                 "رمز استعادة كلمة المرور - إغسلها",
                 $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
@@ -737,7 +746,7 @@ namespace WebCarWash.Infrastructure.Services
                 $"<p style='color: #64748b;'>صلاحية هذا الرمز 15 دقيقة فقط. إذا لم تكن أنت من طلب ذلك، يرجى تجاهل هذه الرسالة.</p>" +
                 $"</div>");
 
-            return (true, "تم إرسال رمز التحقق إلى بريدك الإلكتروني.", resetCode);
+            return (true, "تم إرسال رمز التحقق إلى بريدك الإلكتروني.", ResolveDevCode(emailSent, resetCode));
         }
 
         public async Task<(bool Success, string Message)> VerifyResetCodeAsync(VerifyResetCodeDto dto)
@@ -809,8 +818,8 @@ namespace WebCarWash.Infrastructure.Services
             string googleEmail = string.Empty;
             string googleName = string.Empty;
 
-            // Handle Demo / Mock Google Tokens for development & testing
-            if (dto.IdToken.StartsWith("mock-google-", StringComparison.OrdinalIgnoreCase))
+            // Handle Mock Google Tokens strictly in Development environment
+            if (IsDevelopmentEnvironment() && dto.IdToken.StartsWith("mock-google-", StringComparison.OrdinalIgnoreCase))
             {
                 googleSub = "google-sub-" + Guid.NewGuid().ToString("N")[..8];
                 googleEmail = "google.user@example.com";

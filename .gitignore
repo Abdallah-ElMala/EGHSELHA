@@ -30,6 +30,7 @@ wwwroot/uploads/
 
 # Production Secrets (never commit real credentials)
 appsettings.Production.json
+appsettings.Local.json
 .env
 .env.local
 .env.production.local

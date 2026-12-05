@@ -37,11 +37,9 @@ namespace WebCarWash.API.Controllers
 
         private Guid GetEffectiveTechnicianId(Guid? requestedTechId = null)
         {
-            if (User.IsInRole("Admin") || User.IsInRole("ADMIN"))
+            if ((User.IsInRole("Admin") || User.IsInRole("ADMIN")) && requestedTechId.HasValue && requestedTechId.Value != Guid.Empty)
             {
-                return requestedTechId.HasValue && requestedTechId.Value != Guid.Empty
-                    ? requestedTechId.Value
-                    : DefaultDemoTechId;
+                return requestedTechId.Value;
             }
 
             var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
@@ -50,7 +48,7 @@ namespace WebCarWash.API.Controllers
                 return id;
             }
 
-            return requestedTechId ?? DefaultDemoTechId;
+            throw new UnauthorizedAccessException("Authenticated technician identity claim is missing.");
         }
 
         private Guid GetCurrentTechnicianId(Guid? headerTechId)
