@@ -58,36 +58,70 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options 
 });
 
 // Enable CORS for configured Front-End origins
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? new[] { "http://localhost:5173", "https://localhost:5173", "http://localhost:4173" };
+var configuredOrigins = (builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:5173", "https://localhost:5173", "http://localhost:4173" })
+    .Select(o => o.Trim().TrimEnd('/'))
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+var envCorsOrigins = Environment.GetEnvironmentVariable("CORS_ALLOWED_ORIGINS");
+if (!string.IsNullOrWhiteSpace(envCorsOrigins))
+{
+    foreach (var origin in envCorsOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        configuredOrigins.Add(origin.TrimEnd('/'));
+    }
+}
+
+var allowVercelPreviews = builder.Configuration.GetValue<bool?>("Cors:AllowVercelPreviews") ?? true;
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendCors", policy =>
     {
-        if (builder.Environment.IsDevelopment())
+        policy.SetIsOriginAllowed(origin =>
         {
-            policy.SetIsOriginAllowed(origin =>
-                Uri.TryCreate(origin, UriKind.Absolute, out var uri) &&
-                (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
-                 uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase)))
-                  .AllowAnyMethod()
-                  .AllowAnyHeader()
-                  .AllowCredentials();
-        }
-        else
-        {
-            policy.WithOrigins(allowedOrigins)
-                  .AllowAnyMethod()
-                  .AllowAnyHeader()
-                  .AllowCredentials();
-        }
+            if (string.IsNullOrWhiteSpace(origin)) return false;
+            var normalized = origin.Trim().TrimEnd('/');
+            if (configuredOrigins.Contains(normalized)) return true;
+
+            if (Uri.TryCreate(normalized, UriKind.Absolute, out var uri))
+            {
+                if (builder.Environment.IsDevelopment() &&
+                    (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+                     uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return true;
+                }
+
+                if (allowVercelPreviews &&
+                    uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) &&
+                    uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        })
+        .AllowAnyMethod()
+        .AllowAnyHeader()
+        .AllowCredentials();
     });
 });
 
-// Configure JWT Bearer Authentication
+// Configure JWT Bearer Authentication (prefers JWT_KEY env var, then Jwt:Key config)
 var jwtSection = builder.Configuration.GetSection("Jwt");
-var jwtKey = jwtSection["Key"] ?? throw new InvalidOperationException("Jwt:Key is not configured.");
+var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY");
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    jwtKey = jwtSection["Key"];
+}
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JWT signing key is missing or too short (minimum 32 characters). " +
+        "Set the JWT_KEY environment variable or Jwt:Key in appsettings.Production.json.");
+}
 var jwtIssuer = jwtSection["Issuer"] ?? "EGhselhaAPI";
 var jwtAudience = jwtSection["Audience"] ?? "EGhselhaClients";
 
@@ -187,8 +221,9 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configure Swagger for development
-if (app.Environment.IsDevelopment())
+// Configure Swagger (Development or explicitly enabled via Swagger:Enabled)
+var swaggerEnabled = app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Swagger:Enabled");
+if (swaggerEnabled)
 {
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -212,6 +247,7 @@ app.UseCors("FrontendCors");
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "EGHSELHA API", utc = DateTime.UtcNow }));
 app.MapControllers();
 
 app.Run();

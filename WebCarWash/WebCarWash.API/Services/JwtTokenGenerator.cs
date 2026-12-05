@@ -20,10 +20,24 @@ namespace WebCarWash.API.Services
             _configuration = configuration;
         }
 
+        private string ResolveSigningKey()
+        {
+            var key = Environment.GetEnvironmentVariable("JWT_KEY");
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                key = _configuration["Jwt:Key"];
+            }
+            if (string.IsNullOrWhiteSpace(key) || key.Length < 32)
+            {
+                throw new InvalidOperationException("JWT signing key is missing or shorter than 32 characters.");
+            }
+            return key;
+        }
+
         public (string Token, DateTime ExpiresAt) GenerateToken(AuthUserDto user)
         {
             var jwtSection = _configuration.GetSection("Jwt");
-            var key = jwtSection["Key"] ?? throw new InvalidOperationException("Jwt:Key is not configured.");
+            var key = ResolveSigningKey();
             var issuer = jwtSection["Issuer"] ?? "EGhselhaAPI";
             var audience = jwtSection["Audience"] ?? "EGhselhaClients";
             var expirationMinutes = int.TryParse(jwtSection["ExpirationMinutes"], out var mins) ? mins : 60;
@@ -69,7 +83,7 @@ namespace WebCarWash.API.Services
         public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
         {
             var jwtSection = _configuration.GetSection("Jwt");
-            var key = jwtSection["Key"] ?? throw new InvalidOperationException("Jwt:Key is not configured.");
+            var key = ResolveSigningKey();
             var issuer = jwtSection["Issuer"] ?? "EGhselhaAPI";
             var audience = jwtSection["Audience"] ?? "EGhselhaClients";
 

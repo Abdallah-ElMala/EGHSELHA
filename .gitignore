@@ -27,3 +27,9 @@ Thumbs.db
 wwwroot/uploads/
 .vscode/
 .idea/
+
+# Production Secrets (never commit real credentials)
+appsettings.Production.json
+.env
+.env.local
+.env.production.local

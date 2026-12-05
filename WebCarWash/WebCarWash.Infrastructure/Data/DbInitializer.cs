@@ -75,6 +75,10 @@ namespace WebCarWash.Infrastructure.Data
                     ALTER TABLE [Users] ADD [TwoFactorExpiry] datetime2 NULL;
                     ALTER TABLE [Users] ADD [GoogleSubjectId] nvarchar(150) NULL;
                 END
+                IF COL_LENGTH('Users', 'EmailConfirmationExpiry') IS NULL
+                BEGIN
+                    ALTER TABLE [Users] ADD [EmailConfirmationExpiry] datetime2 NULL;
+                END
                 IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Users_Phone' AND object_id = OBJECT_ID('dbo.Users') AND is_unique = 1)
                 BEGIN
                     DROP INDEX [IX_Users_Phone] ON [dbo].[Users];

@@ -1,5 +1,5 @@
 // src/services/apiClient.js
-export const API_ORIGIN = import.meta.env.VITE_API_ORIGIN || 'http://localhost:58300';
+export const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || 'http://localhost:58300').replace(/\/+$/, '');
 
 export function resolveAssetUrl(url) {
   if (!url || typeof url !== 'string') return '';
