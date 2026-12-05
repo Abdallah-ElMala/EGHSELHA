@@ -97,6 +97,14 @@ export const authApi = {
     });
   },
 
+  verifyResetCode: async (email, token) => {
+    return apiRequest(`${AUTH_BASE}/verify-reset-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, token })
+    });
+  },
+
   resetPassword: async (resetData) => {
     return apiRequest(`${AUTH_BASE}/reset-password`, {
       method: 'POST',

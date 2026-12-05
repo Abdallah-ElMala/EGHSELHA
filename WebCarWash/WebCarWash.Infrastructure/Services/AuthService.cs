@@ -229,15 +229,11 @@ namespace WebCarWash.Infrastructure.Services
             customer.PasswordHash = PasswordHasher.Hash(dto.Password);
             customer.CreatedAt = DateTime.UtcNow;
             customer.IsEmailConfirmed = false;
-            customer.EmailConfirmationToken = Guid.NewGuid().ToString("N");
-
-            var userDto = _mapper.Map<AuthUserDto>(customer);
-            var (token, expiresAt) = _jwtTokenGenerator.GenerateToken(userDto);
-            var refreshToken = _jwtTokenGenerator.GenerateRefreshToken();
-            var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(7);
-
-            customer.RefreshToken = refreshToken;
-            customer.RefreshTokenExpiryTime = refreshTokenExpiresAt;
+            
+            // 6-digit numeric OTP with 2-minute validity
+            var otpCode = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+            customer.EmailConfirmationToken = otpCode;
+            customer.EmailConfirmationExpiry = DateTime.UtcNow.AddMinutes(2);
 
             try
             {
@@ -254,24 +250,26 @@ namespace WebCarWash.Infrastructure.Services
                 };
             }
 
-            // Send Welcome & Confirmation Email
+            // Send Welcome & Confirmation Email with 6-digit code
             await _emailService.SendEmailAsync(
                 customer.Email,
-                "تأكيد بريدك الإلكتروني - إغسلها",
-                $"<div style='font-family: Arial; direction: rtl; text-align: right;'>" +
-                $"<h2>أهلاً بك يا {customer.FullName} في منصة إغسلها!</h2>" +
-                $"<p>شكراً لتسجيلك معنا. رمز تأكيد بريدك الإلكتروني هو: <strong>{customer.EmailConfirmationToken}</strong></p>" +
+                "رمز تأكيد البريد الإلكتروني - إغسلها",
+                $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
+                $"<h2 style='color: #0f172a;'>أهلاً بك يا {customer.FullName} في منصة إغسلها!</h2>" +
+                $"<p style='color: #475569; font-size: 16px;'>شكراً لانضمامك إلينا. رمز التحقق الخاص بك هو:</p>" +
+                $"<div style='margin: 20px 0; padding: 15px; background: #ffffff; border: 2px dashed #0d9488; border-radius: 8px; text-align: center; display: inline-block; min-width: 200px;'>" +
+                $"<span style='font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #0d9488;'>{otpCode}</span>" +
+                $"</div>" +
+                $"<p style='color: #ef4444; font-weight: bold;'>تنبيه: هذا الرمز صالح لمدة دقيقتين فقط (2 minutes).</p>" +
                 $"</div>");
 
             return new AuthResponseDto
             {
                 Success = true,
-                Message = "تم إنشاء حساب العميل بنجاح.",
-                Token = token,
-                ExpiresAt = expiresAt,
-                RefreshToken = refreshToken,
-                RefreshTokenExpiresAt = refreshTokenExpiresAt,
-                User = userDto
+                RequiresEmailConfirmation = true,
+                Email = customer.Email,
+                DevCode = otpCode,
+                Message = "تم إنشاء الحساب بنجاح. تم إرسال كود التحقق (6 أرقام) إلى بريدك الإلكتروني، صالح لمدة دقيقتين."
             };
         }
 
@@ -299,7 +297,11 @@ namespace WebCarWash.Infrastructure.Services
             technician.PasswordHash = PasswordHasher.Hash(dto.Password);
             technician.CreatedAt = DateTime.UtcNow;
             technician.IsEmailConfirmed = false;
-            technician.EmailConfirmationToken = Guid.NewGuid().ToString("N");
+            
+            // 6-digit numeric OTP with 2-minute validity
+            var otpCode = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+            technician.EmailConfirmationToken = otpCode;
+            technician.EmailConfirmationExpiry = DateTime.UtcNow.AddMinutes(2);
             technician.IsOnline = true;
             technician.Rating = 5.0f;
             technician.AcceptanceRate = 100f;
@@ -307,14 +309,6 @@ namespace WebCarWash.Infrastructure.Services
             {
                 technician.ServiceArea = "Cairo";
             }
-
-            var userDto = _mapper.Map<AuthUserDto>(technician);
-            var (token, expiresAt) = _jwtTokenGenerator.GenerateToken(userDto);
-            var refreshToken = _jwtTokenGenerator.GenerateRefreshToken();
-            var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(7);
-
-            technician.RefreshToken = refreshToken;
-            technician.RefreshTokenExpiryTime = refreshTokenExpiresAt;
 
             try
             {
@@ -342,15 +336,26 @@ namespace WebCarWash.Infrastructure.Services
                 };
             }
 
+            // Send Confirmation Email
+            await _emailService.SendEmailAsync(
+                technician.Email,
+                "رمز تأكيد البريد الإلكتروني - إغسلها",
+                $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
+                $"<h2 style='color: #0f172a;'>أهلاً بك يا كابتن {technician.FullName} في فريق إغسلها!</h2>" +
+                $"<p style='color: #475569; font-size: 16px;'>رمز التحقق الخاص بك هو:</p>" +
+                $"<div style='margin: 20px 0; padding: 15px; background: #ffffff; border: 2px dashed #0d9488; border-radius: 8px; text-align: center; display: inline-block; min-width: 200px;'>" +
+                $"<span style='font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #0d9488;'>{otpCode}</span>" +
+                $"</div>" +
+                $"<p style='color: #ef4444; font-weight: bold;'>تنبيه: هذا الرمز صالح لمدة دقيقتين فقط (2 minutes).</p>" +
+                $"</div>");
+
             return new AuthResponseDto
             {
                 Success = true,
-                Message = "تم إنشاء حساب الفني بنجاح.",
-                Token = token,
-                ExpiresAt = expiresAt,
-                RefreshToken = refreshToken,
-                RefreshTokenExpiresAt = refreshTokenExpiresAt,
-                User = userDto
+                RequiresEmailConfirmation = true,
+                Email = technician.Email,
+                DevCode = otpCode,
+                Message = "تم إنشاء الحساب بنجاح. تم إرسال كود التحقق (6 أرقام) إلى بريدك الإلكتروني، صالح لمدة دقيقتين."
             };
         }
 
@@ -581,15 +586,25 @@ namespace WebCarWash.Infrastructure.Services
 
         public async Task<bool> SendEmailConfirmationAsync(string email)
         {
+            var result = await SendEmailConfirmationDetailedAsync(email);
+            return result.Success;
+        }
+
+        public async Task<(bool Success, string Message, string? DevCode)> SendEmailConfirmationDetailedAsync(string email)
+        {
             var normalizedEmail = email.Trim().ToLowerInvariant();
             User? user = null;
             try { user = await _unitOfWork.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail); } catch { }
             if (user == null && _fallbackUsers.TryGetValue(normalizedEmail, out var fb)) user = fb;
 
-            if (user == null) return false;
+            if (user == null)
+            {
+                return (false, "البريد الإلكتروني غير مسجل لدينا.", null);
+            }
 
             var code = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
             user.EmailConfirmationToken = code;
+            user.EmailConfirmationExpiry = DateTime.UtcNow.AddMinutes(2);
 
             try
             {
@@ -603,31 +618,58 @@ namespace WebCarWash.Infrastructure.Services
 
             await _emailService.SendEmailAsync(
                 user.Email,
-                "تأكيد البريد الإلكتروني - إغسلها",
-                $"<div style='font-family: Arial; direction: rtl; text-align: right;'>" +
-                $"<h2>مرحباً {user.FullName}،</h2>" +
-                $"<p>رمز تأكيد بريدك الإلكتروني هو: <strong style='font-size: 20px; color: #0d9488;'>{code}</strong></p>" +
+                "رمز تأكيد البريد الإلكتروني الجديد - إغسلها",
+                $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
+                $"<h2 style='color: #0f172a;'>مرحباً {user.FullName}،</h2>" +
+                $"<p style='color: #475569; font-size: 16px;'>رمز التحقق الجديد الخاص بك هو:</p>" +
+                $"<div style='margin: 20px 0; padding: 15px; background: #ffffff; border: 2px dashed #0d9488; border-radius: 8px; text-align: center; display: inline-block; min-width: 200px;'>" +
+                $"<span style='font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #0d9488;'>{code}</span>" +
+                $"</div>" +
+                $"<p style='color: #ef4444; font-weight: bold;'>تنبيه: هذا الرمز صالح لمدة دقيقتين فقط (2 minutes).</p>" +
                 $"</div>");
 
-            return true;
+            return (true, "تم إرسال كود تحقق جديد إلى بريدك الإلكتروني (صالح لمدة دقيقتين).", code);
         }
 
         public async Task<bool> ConfirmEmailAsync(ConfirmEmailDto dto)
+        {
+            var res = await ConfirmEmailDetailedAsync(dto);
+            return res.Success;
+        }
+
+        public async Task<AuthResponseDto> ConfirmEmailDetailedAsync(ConfirmEmailDto dto)
         {
             var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
             User? user = null;
             try { user = await _unitOfWork.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail); } catch { }
             if (user == null && _fallbackUsers.TryGetValue(normalizedEmail, out var fb)) user = fb;
 
-            if (user == null) return false;
-
-            if (string.IsNullOrWhiteSpace(user.EmailConfirmationToken) || user.EmailConfirmationToken != dto.Token)
+            if (user == null)
             {
-                return false;
+                return new AuthResponseDto { Success = false, Message = "المستخدم غير موجود." };
+            }
+
+            if (string.IsNullOrWhiteSpace(user.EmailConfirmationToken) || user.EmailConfirmationToken.Trim() != dto.Token.Trim())
+            {
+                return new AuthResponseDto { Success = false, Message = "رمز التحقق غير صحيح. يرجى التأكد من الرمز وإعادة المحاولة." };
+            }
+
+            if (user.EmailConfirmationExpiry.HasValue && user.EmailConfirmationExpiry.Value < DateTime.UtcNow)
+            {
+                return new AuthResponseDto { Success = false, Message = "انتهت صلاحية رمز التحقق (صالح لمدة دقيقتين). يرجى طلب رمز جديد." };
             }
 
             user.IsEmailConfirmed = true;
             user.EmailConfirmationToken = null;
+            user.EmailConfirmationExpiry = null;
+
+            var userDto = _mapper.Map<AuthUserDto>(user);
+            var (token, expiresAt) = _jwtTokenGenerator.GenerateToken(userDto);
+            var refreshToken = _jwtTokenGenerator.GenerateRefreshToken();
+            var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(7);
+
+            user.RefreshToken = refreshToken;
+            user.RefreshTokenExpiryTime = refreshTokenExpiresAt;
 
             try
             {
@@ -639,10 +681,25 @@ namespace WebCarWash.Infrastructure.Services
                 _fallbackUsers[normalizedEmail] = user;
             }
 
-            return true;
+            return new AuthResponseDto
+            {
+                Success = true,
+                Message = "تم تأكيد البريد الإلكتروني بنجاح.",
+                Token = token,
+                ExpiresAt = expiresAt,
+                RefreshToken = refreshToken,
+                RefreshTokenExpiresAt = refreshTokenExpiresAt,
+                User = userDto
+            };
         }
 
         public async Task<bool> ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            var res = await ForgotPasswordDetailedAsync(dto);
+            return res.Success;
+        }
+
+        public async Task<(bool Success, string Message, string? DevCode)> ForgotPasswordDetailedAsync(ForgotPasswordDto dto)
         {
             var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
             User? user = null;
@@ -651,8 +708,7 @@ namespace WebCarWash.Infrastructure.Services
 
             if (user == null)
             {
-                // Return true to avoid user enumeration attacks
-                return true;
+                return (false, "البريد الإلكتروني غير مسجل لدينا.", null);
             }
 
             var resetCode = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
@@ -671,15 +727,42 @@ namespace WebCarWash.Infrastructure.Services
 
             await _emailService.SendEmailAsync(
                 user.Email,
-                "استعادة كلمة المرور - إغسلها",
-                $"<div style='font-family: Arial; direction: rtl; text-align: right;'>" +
-                $"<h2>طلب استعادة كلمة المرور</h2>" +
-                $"<p>رمز استعادة كلمة المرور الخاص بك هو:</p>" +
-                $"<h1 style='color: #2563eb; letter-spacing: 4px;'>{resetCode}</h1>" +
-                $"<p>صلاحية هذا الرمز 15 دقيقة فقط.</p>" +
+                "رمز استعادة كلمة المرور - إغسلها",
+                $"<div style='font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background-color: #f8fafc; border-radius: 12px;'>" +
+                $"<h2 style='color: #0f172a;'>طلب استعادة كلمة المرور</h2>" +
+                $"<p style='color: #475569; font-size: 16px;'>رمز التحقق الخاص بإعادة تعيين كلمة المرور هو:</p>" +
+                $"<div style='margin: 20px 0; padding: 15px; background: #ffffff; border: 2px dashed #0284c7; border-radius: 8px; text-align: center; display: inline-block; min-width: 200px;'>" +
+                $"<span style='font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #0284c7;'>{resetCode}</span>" +
+                $"</div>" +
+                $"<p style='color: #64748b;'>صلاحية هذا الرمز 15 دقيقة فقط. إذا لم تكن أنت من طلب ذلك، يرجى تجاهل هذه الرسالة.</p>" +
                 $"</div>");
 
-            return true;
+            return (true, "تم إرسال رمز التحقق إلى بريدك الإلكتروني.", resetCode);
+        }
+
+        public async Task<(bool Success, string Message)> VerifyResetCodeAsync(VerifyResetCodeDto dto)
+        {
+            var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+            User? user = null;
+            try { user = await _unitOfWork.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail); } catch { }
+            if (user == null && _fallbackUsers.TryGetValue(normalizedEmail, out var fb)) user = fb;
+
+            if (user == null)
+            {
+                return (false, "المستخدم غير موجود.");
+            }
+
+            if (string.IsNullOrWhiteSpace(user.PasswordResetToken) || user.PasswordResetToken.Trim() != dto.Token.Trim())
+            {
+                return (false, "رمز التحقق غير صحيح. يرجى التأكد من الرمز وإعادة المحاولة.");
+            }
+
+            if (user.PasswordResetExpiry <= DateTime.UtcNow)
+            {
+                return (false, "انتهت صلاحية رمز التحقق. يرجى طلب رمز جديد.");
+            }
+
+            return (true, "تم التحقق من الرمز بنجاح. يمكنك الآن كتابة كلمة المرور الجديدة.");
         }
 
         public async Task<bool> ResetPasswordAsync(ResetPasswordDto dto)
@@ -692,7 +775,7 @@ namespace WebCarWash.Infrastructure.Services
             if (user == null) return false;
 
             if (string.IsNullOrWhiteSpace(user.PasswordResetToken) ||
-                user.PasswordResetToken != dto.Token ||
+                user.PasswordResetToken.Trim() != dto.Token.Trim() ||
                 user.PasswordResetExpiry <= DateTime.UtcNow)
             {
                 return false;

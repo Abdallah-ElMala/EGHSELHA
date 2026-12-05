@@ -11,6 +11,9 @@ namespace WebCarWash.Application.DTOs.Auth
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiresAt { get; set; }
         public bool RequiresTwoFactor { get; set; }
+        public bool RequiresEmailConfirmation { get; set; }
+        public string? Email { get; set; }
+        public string? DevCode { get; set; }
         public AuthUserDto? User { get; set; }
     }
 }

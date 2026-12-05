@@ -140,6 +140,15 @@ export function AuthProvider({ children }) {
     return res;
   };
 
+  // Confirm Email
+  const confirmEmail = async (email, token) => {
+    const res = await authApi.confirmEmail(email, token);
+    if (res.token && res.user) {
+      saveSession(res.token, res.refreshToken, res.user);
+    }
+    return res;
+  };
+
   // Role Checker Helper
   const hasRole = (...roles) => {
     if (!user || !user.role) return false;
@@ -165,8 +174,10 @@ export function AuthProvider({ children }) {
     logout,
     toggleTwoFactor,
     forgotPassword: authApi.forgotPassword,
+    verifyResetCode: authApi.verifyResetCode,
     resetPassword: authApi.resetPassword,
-    confirmEmail: authApi.confirmEmail,
+    sendEmailConfirmation: authApi.sendEmailConfirmation,
+    confirmEmail,
     hasRole
   };
 

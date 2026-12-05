@@ -26,6 +26,7 @@ namespace WebCarWash.Domain.Entities
         // Email Confirmation
         public bool IsEmailConfirmed { get; set; }
         public string? EmailConfirmationToken { get; set; }
+        public DateTime? EmailConfirmationExpiry { get; set; }
 
         // Password Reset
         public string? PasswordResetToken { get; set; }

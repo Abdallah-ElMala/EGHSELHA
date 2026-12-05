@@ -21,8 +21,12 @@ namespace WebCarWash.Application.Interfaces
         
         // Email Confirmation & Password Reset
         Task<bool> SendEmailConfirmationAsync(string email);
+        Task<(bool Success, string Message, string? DevCode)> SendEmailConfirmationDetailedAsync(string email);
         Task<bool> ConfirmEmailAsync(ConfirmEmailDto dto);
+        Task<AuthResponseDto> ConfirmEmailDetailedAsync(ConfirmEmailDto dto);
         Task<bool> ForgotPasswordAsync(ForgotPasswordDto dto);
+        Task<(bool Success, string Message, string? DevCode)> ForgotPasswordDetailedAsync(ForgotPasswordDto dto);
+        Task<(bool Success, string Message)> VerifyResetCodeAsync(VerifyResetCodeDto dto);
         Task<bool> ResetPasswordAsync(ResetPasswordDto dto);
         
         // Google External Login

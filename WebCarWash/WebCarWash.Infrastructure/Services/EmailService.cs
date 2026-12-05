@@ -19,7 +19,7 @@ namespace WebCarWash.Infrastructure.Services
             _configuration = configuration;
         }
 
-        public async Task SendEmailAsync(string toEmail, string subject, string htmlMessage)
+        public async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlMessage)
         {
             var smtpSection = _configuration.GetSection("Smtp");
             var smtpHost = smtpSection["Host"];
@@ -27,30 +27,36 @@ namespace WebCarWash.Infrastructure.Services
             var smtpUser = smtpSection["Username"];
             var smtpPass = smtpSection["Password"];
             var fromEmail = smtpSection["FromEmail"] ?? "no-reply@eghselha.com";
+            var fromName = smtpSection["FromName"] ?? "Eghselha (إغسلها)";
 
             // If real SMTP credentials are provided, attempt delivery
-            if (!string.IsNullOrWhiteSpace(smtpHost) && !string.IsNullOrWhiteSpace(smtpUser))
+            if (!string.IsNullOrWhiteSpace(smtpHost) && !string.IsNullOrWhiteSpace(smtpUser) && !string.IsNullOrWhiteSpace(smtpPass))
             {
                 try
                 {
                     using var client = new SmtpClient(smtpHost, smtpPort)
                     {
                         Credentials = new NetworkCredential(smtpUser, smtpPass),
-                        EnableSsl = true
+                        EnableSsl = true,
+                        Timeout = 10000 // 10s timeout
                     };
 
-                    var mailMessage = new MailMessage(fromEmail, toEmail, subject, htmlMessage)
+                    var mailMessage = new MailMessage
                     {
+                        From = new MailAddress(fromEmail, fromName),
+                        Subject = subject,
+                        Body = htmlMessage,
                         IsBodyHtml = true
                     };
+                    mailMessage.To.Add(toEmail);
 
                     await client.SendMailAsync(mailMessage);
-                    _logger.LogInformation("Email sent successfully to {ToEmail} with subject '{Subject}'", toEmail, subject);
-                    return;
+                    _logger.LogInformation("Email sent successfully via SMTP to {ToEmail} with subject '{Subject}'", toEmail, subject);
+                    return true;
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Failed to send email via SMTP to {ToEmail}. Falling back to logger.", toEmail);
+                    _logger.LogWarning(ex, "Failed to send email via SMTP to {ToEmail}. Falling back to simulation.", toEmail);
                 }
             }
 
@@ -62,7 +68,7 @@ namespace WebCarWash.Infrastructure.Services
                                    "=========================================================================\n",
                                    toEmail, subject, htmlMessage);
 
-            await Task.CompletedTask;
+            return false;
         }
     }
 }

@@ -43,7 +43,7 @@ const fieldLabelStyle = {
 };
 
 export default function Login() {
-  const { login, verifyTwoFactor, forgotPassword, resetPassword } = useAuth();
+  const { login, verifyTwoFactor, forgotPassword, verifyResetCode, resetPassword } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -65,6 +65,16 @@ export default function Login() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [forgotMessage, setForgotMessage] = useState(null);
+  const [forgotResendTimer, setForgotResendTimer] = useState(0);
+
+  // Resend countdown timer
+  useEffect(() => {
+    if (forgotResendTimer <= 0) return;
+    const interval = setInterval(() => {
+      setForgotResendTimer((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [forgotResendTimer]);
 
   const demoAccounts = [
     {
@@ -205,18 +215,22 @@ export default function Login() {
   };
 
   const handleSendForgotEmail = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (!forgotEmail || !EMAIL_REGEX.test(forgotEmail.trim())) {
       setForgotMessage({ type: 'error', text: 'Please enter a valid email address.' });
       return;
     }
     setLoading(true);
+    setForgotMessage(null);
     try {
-      await forgotPassword(forgotEmail.trim());
+      const res = await forgotPassword(forgotEmail.trim());
       setForgotStep(2);
+      setForgotResendTimer(45);
       setForgotMessage({
         type: 'success',
-        text: 'Password reset code has been sent to your email.'
+        text: res?.devCode
+          ? `Password reset code sent! (Verification Code: ${res.devCode})`
+          : 'Verification code has been sent to your email.'
       });
     } catch (err) {
       setForgotMessage({ type: 'error', text: err.message || 'An error occurred while sending the email.' });
@@ -225,13 +239,60 @@ export default function Login() {
     }
   };
 
-  const handleResetPassword = async (e) => {
+  const handleResendForgotCode = async () => {
+    if (forgotResendTimer > 0 || loading) return;
+    setLoading(true);
+    setForgotMessage(null);
+    try {
+      const res = await forgotPassword(forgotEmail.trim());
+      setForgotResendTimer(45);
+      setForgotMessage({
+        type: 'success',
+        text: res?.devCode
+          ? `New verification code sent! (Verification Code: ${res.devCode})`
+          : 'A fresh verification code has been sent to your email.'
+      });
+    } catch (err) {
+      setForgotMessage({ type: 'error', text: err.message || 'Failed to resend code.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyResetCode = async (e) => {
     e.preventDefault();
-    if (!resetToken || !newPassword || newPassword !== confirmPassword) {
-      setForgotMessage({ type: 'error', text: 'Please ensure all fields are filled and passwords match.' });
+    if (!resetToken || !resetToken.trim()) {
+      setForgotMessage({ type: 'error', text: 'Please enter the verification code.' });
       return;
     }
     setLoading(true);
+    setForgotMessage(null);
+    try {
+      await verifyResetCode(forgotEmail.trim(), resetToken.trim());
+      setForgotStep(3);
+      setForgotMessage({
+        type: 'success',
+        text: 'Code verified successfully! You can now choose a new password.'
+      });
+    } catch (err) {
+      setForgotMessage({ type: 'error', text: err.message || 'Invalid or expired verification code.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (!newPassword || newPassword.length < 6) {
+      setForgotMessage({ type: 'error', text: 'Password must be at least 6 characters.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setForgotMessage({ type: 'error', text: 'Passwords do not match.' });
+      return;
+    }
+    setLoading(true);
+    setForgotMessage(null);
     try {
       await resetPassword({
         email: forgotEmail.trim(),
@@ -241,13 +302,16 @@ export default function Login() {
       });
       setForgotMessage({
         type: 'success',
-        text: 'Password reset successful! You can now log in.'
+        text: 'Password reset successful! You can now sign in.'
       });
       setTimeout(() => {
         setShowForgotModal(false);
         setForgotStep(1);
+        setResetToken('');
+        setNewPassword('');
+        setConfirmPassword('');
         setForm((prev) => ({ ...prev, email: forgotEmail, password: '' }));
-      }, 1800);
+      }, 1500);
     } catch (err) {
       setForgotMessage({ type: 'error', text: err.message || 'Password reset failed.' });
     } finally {
@@ -784,9 +848,9 @@ export default function Login() {
                   Reset password
                 </h3>
                 <p style={{ fontSize: '13px', color: 'var(--ink-secondary)', margin: 0, lineHeight: 1.5 }}>
-                  {forgotStep === 1
-                    ? 'Enter your registered email and we will send you a verification code.'
-                    : 'Enter the code sent to your email along with your new password.'}
+                  {forgotStep === 1 && 'Enter your registered email and we will send you a verification code.'}
+                  {forgotStep === 2 && 'Enter the 6-digit verification code sent to your email.'}
+                  {forgotStep === 3 && 'Choose a strong new password for your account.'}
                 </p>
               </div>
               <button
@@ -816,7 +880,8 @@ export default function Login() {
                 </div>
               )}
 
-              {forgotStep === 1 ? (
+              {/* STEP 1: Enter Email */}
+              {forgotStep === 1 && (
                 <form onSubmit={handleSendForgotEmail} style={{ display: 'grid', gap: '16px' }}>
                   <div>
                     <label style={fieldLabelStyle}>Email address</label>
@@ -855,20 +920,105 @@ export default function Login() {
                     </button>
                   </div>
                 </form>
-              ) : (
-                <form onSubmit={handleResetPassword} style={{ display: 'grid', gap: '14px' }}>
+              )}
+
+              {/* STEP 2: Enter Verification Code ONLY + Resend Timer */}
+              {forgotStep === 2 && (
+                <form onSubmit={handleVerifyResetCode} style={{ display: 'grid', gap: '16px' }}>
                   <div>
-                    <label style={fieldLabelStyle}>Verification code</label>
+                    <label style={fieldLabelStyle}>Verification code (6 digits)</label>
                     <input
                       type="text"
+                      maxLength={6}
                       value={resetToken}
-                      onChange={(e) => setResetToken(e.target.value)}
+                      onChange={(e) => setResetToken(e.target.value.replace(/\D/g, ''))}
                       placeholder="123456"
                       dir="ltr"
+                      autoFocus
                       required
-                      style={lightInputStyle(false)}
+                      style={{
+                        ...lightInputStyle(false),
+                        fontSize: '20px',
+                        letterSpacing: '6px',
+                        textAlign: 'center',
+                        fontWeight: '600'
+                      }}
                     />
                   </div>
+
+                  {/* Resend Code Countdown / Trigger */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '10px 14px',
+                      background: 'rgba(0, 0, 0, 0.03)',
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                  >
+                    <span style={{ color: 'var(--ink-secondary)' }}>
+                      Didn't receive the code?
+                    </span>
+                    {forgotResendTimer > 0 ? (
+                      <span style={{ color: 'var(--bronze-dark)', fontWeight: '600' }}>
+                        Resend in {String(Math.floor(forgotResendTimer / 60)).padStart(2, '0')}:
+                        {String(forgotResendTimer % 60).padStart(2, '0')}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleResendForgotCode}
+                        disabled={loading}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#2563eb',
+                          fontWeight: '600',
+                          cursor: 'pointer',
+                          padding: 0,
+                          textDecoration: 'underline'
+                        }}
+                      >
+                        Resend code now
+                      </button>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginTop: '6px' }}>
+                    <button
+                      type="button"
+                      className="btn outline"
+                      style={{ borderRadius: '999px' }}
+                      onClick={() => {
+                        setForgotStep(1);
+                        setForgotMessage(null);
+                      }}
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={loading || !resetToken}
+                      className="lx-btn lx-glass-btn lx-glass-obsidian"
+                      style={{
+                        minHeight: '40px',
+                        padding: '0 22px',
+                        borderRadius: '999px',
+                        fontSize: '13px',
+                        fontWeight: 600
+                      }}
+                    >
+                      <span>{loading ? 'Verifying…' : 'Verify code'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* STEP 3: Enter New Password ONLY after code verification */}
+              {forgotStep === 3 && (
+                <form onSubmit={handleResetPassword} style={{ display: 'grid', gap: '14px' }}>
                   <div>
                     <label style={fieldLabelStyle}>New password</label>
                     <input
@@ -877,6 +1027,7 @@ export default function Login() {
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="••••••••"
                       dir="ltr"
+                      autoFocus
                       required
                       style={lightInputStyle(false)}
                     />

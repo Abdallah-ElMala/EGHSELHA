@@ -161,38 +161,61 @@ namespace WebCarWash.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SendEmailConfirmation([FromBody] ForgotPasswordDto dto)
         {
-            await _authService.SendEmailConfirmationAsync(dto.Email);
-            return Ok(new { success = true, message = "تم إرسال رمز تأكيد البريد الإلكتروني." });
+            var result = await _authService.SendEmailConfirmationDetailedAsync(dto.Email);
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, message = result.Message });
+            }
+            return Ok(new { success = true, message = result.Message, devCode = result.DevCode });
         }
 
         /// <summary>
-        /// Confirm email using the verification token.
+        /// Confirm email using the verification token and return authenticated session.
         /// </summary>
         [HttpPost("confirm-email")]
         [AllowAnonymous]
-        public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailDto dto)
+        public async Task<ActionResult<AuthResponseDto>> ConfirmEmail([FromBody] ConfirmEmailDto dto)
         {
-            var success = await _authService.ConfirmEmailAsync(dto);
-            if (!success)
+            var response = await _authService.ConfirmEmailDetailedAsync(dto);
+            if (!response.Success)
             {
-                return BadRequest(new { success = false, message = "رمز تأكيد البريد غير صالح أو منتهي الصلاحية." });
+                return BadRequest(response);
             }
-            return Ok(new { success = true, message = "تم تأكيد البريد الإلكتروني بنجاح." });
+            return Ok(response);
         }
 
         /// <summary>
-        /// Request Password Reset link / OTP code sent to email.
+        /// Request Password Reset OTP code sent to email.
         /// </summary>
         [HttpPost("forgot-password")]
         [AllowAnonymous]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
         {
-            await _authService.ForgotPasswordAsync(dto);
-            return Ok(new { success = true, message = "إذا كان هذا البريد مسجلاً لدينا، فقد تم إرسال رمز استعادة كلمة المرور إليه." });
+            var result = await _authService.ForgotPasswordDetailedAsync(dto);
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, message = result.Message });
+            }
+            return Ok(new { success = true, message = result.Message, devCode = result.DevCode });
         }
 
         /// <summary>
-        /// Reset Password using the token received in email.
+        /// Verify Reset Password OTP code before displaying new password fields.
+        /// </summary>
+        [HttpPost("verify-reset-code")]
+        [AllowAnonymous]
+        public async Task<IActionResult> VerifyResetCode([FromBody] VerifyResetCodeDto dto)
+        {
+            var result = await _authService.VerifyResetCodeAsync(dto);
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, message = result.Message });
+            }
+            return Ok(new { success = true, message = result.Message });
+        }
+
+        /// <summary>
+        /// Reset Password using the verified token.
         /// </summary>
         [HttpPost("reset-password")]
         [AllowAnonymous]
