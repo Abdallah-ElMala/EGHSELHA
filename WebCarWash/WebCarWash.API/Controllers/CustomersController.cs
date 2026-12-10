@@ -138,7 +138,7 @@ namespace WebCarWash.API.Controllers
 
             if (!vehicleExists && !IsAdmin())
             {
-                return StatusCode(403, new { success = false, message = "غير مصرح لك بحذف هذه المركبة لأنها لا تتبع حسابك." });
+                return StatusCode(403, new { success = false, message = "You are not authorized to delete a vehicle that does not belong to your account." });
             }
 
             var success = await _customerService.DeleteVehicleAsync(effectiveId, id);
@@ -221,7 +221,7 @@ namespace WebCarWash.API.Controllers
             var booking = await _customerService.GetBookingDetailsAsync(effectiveId, id);
             if (booking == null && !IsAdmin())
             {
-                return StatusCode(403, new { success = false, message = "غير مصرح لك بإلغاء هذا الحجز لأنه يتبع مستخدم آخر." });
+                return StatusCode(403, new { success = false, message = "You are not authorized to cancel a booking belonging to another user." });
             }
 
             var result = await _customerService.CancelOrDeleteBookingAsync(effectiveId, id);

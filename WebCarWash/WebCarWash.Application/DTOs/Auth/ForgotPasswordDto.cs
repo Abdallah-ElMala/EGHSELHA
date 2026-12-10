@@ -4,8 +4,8 @@ namespace WebCarWash.Application.DTOs.Auth
 {
     public class ForgotPasswordDto
     {
-        [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
-        [EmailAddress(ErrorMessage = "صيغة البريد الإلكتروني غير صحيحة.")]
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Invalid email address format.")]
         public string Email { get; set; } = string.Empty;
     }
 }

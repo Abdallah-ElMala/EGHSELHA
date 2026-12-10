@@ -86,24 +86,30 @@ export default function CustomerHome() {
   const [packages, setPackages] = useState(PACKAGES)
 
   useEffect(() => {
-    customerApi.getCatalog()
-      .then((cat) => {
-        if (cat?.packages?.length) {
-          setPackages((prev) =>
-            cat.packages.map((dbPkg) => {
-              const local = prev.find((p) => p.id.toLowerCase() === dbPkg.id.toLowerCase()) || prev[1]
-              return {
-                ...local,
-                id: dbPkg.id.toLowerCase(),
-                name: dbPkg.name,
-                basePrice: dbPkg.basePrice,
-                duration: `${dbPkg.durationMinutes} mins`
-              }
-            })
-          )
-        }
-      })
-      .catch(console.error)
+    const fetchCatalog = () => {
+      customerApi.getCatalog()
+        .then((cat) => {
+          if (cat?.packages?.length) {
+            setPackages((prev) =>
+              cat.packages.map((dbPkg) => {
+                const local = prev.find((p) => p.id.toLowerCase() === dbPkg.id.toLowerCase()) || prev[1]
+                return {
+                  ...local,
+                  id: dbPkg.id.toLowerCase(),
+                  name: dbPkg.name,
+                  basePrice: dbPkg.basePrice,
+                  duration: `${dbPkg.durationMinutes} mins`
+                }
+              })
+            )
+          }
+        })
+        .catch(console.error)
+    }
+
+    fetchCatalog()
+    window.addEventListener('focus', fetchCatalog)
+    return () => window.removeEventListener('focus', fetchCatalog)
   }, [])
 
   const customerFirstName = (user?.fullName || profile?.fullName || 'Guest').split(' ')[0]

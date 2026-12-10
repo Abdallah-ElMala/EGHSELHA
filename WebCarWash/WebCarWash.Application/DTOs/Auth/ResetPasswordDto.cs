@@ -4,19 +4,19 @@ namespace WebCarWash.Application.DTOs.Auth
 {
     public class ResetPasswordDto
     {
-        [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
-        [EmailAddress(ErrorMessage = "صيغة البريد الإلكتروني غير صحيحة.")]
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Invalid email address format.")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "رمز استعادة كلمة المرور مطلوب.")]
+        [Required(ErrorMessage = "Reset verification code is required.")]
         public string Token { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "كلمة المرور الجديدة مطلوبة.")]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "كلمة المرور يجب أن تكون 6 أحرف على الأقل.")]
+        [Required(ErrorMessage = "New password is required.")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters long.")]
         public string NewPassword { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "تأكيد كلمة المرور مطلوب.")]
-        [Compare(nameof(NewPassword), ErrorMessage = "كلمتا المرور غير متطابقتين.")]
+        [Required(ErrorMessage = "Confirm password is required.")]
+        [Compare(nameof(NewPassword), ErrorMessage = "Passwords do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

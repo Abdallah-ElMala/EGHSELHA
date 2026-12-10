@@ -143,7 +143,7 @@ namespace WebCarWash.Infrastructure.Data
                     Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001"),
                     ZoneName = "Sheikh Zayed - Central (Arkan / Districts 1-16)",
                     Status = ZoneStatus.ACTIVE,
-                    BaseDistanceSurcharge = 15f,
+                    BaseDistanceSurcharge = 25f,
                     PeakSurgeMultiplier = 1.0f,
                     MaxTechnicians = 15,
                     PolygonBoundary = new List<Point>
@@ -159,7 +159,7 @@ namespace WebCarWash.Infrastructure.Data
                     Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0002"),
                     ZoneName = "Sheikh Zayed - Beverly Hills & New Zayed",
                     Status = ZoneStatus.ACTIVE,
-                    BaseDistanceSurcharge = 20f,
+                    BaseDistanceSurcharge = 35f,
                     PeakSurgeMultiplier = 1.0f,
                     MaxTechnicians = 12,
                     PolygonBoundary = new List<Point>
@@ -175,7 +175,7 @@ namespace WebCarWash.Infrastructure.Data
                     Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0003"),
                     ZoneName = "6th of October - El Hosary & Districts 1-12",
                     Status = ZoneStatus.ACTIVE,
-                    BaseDistanceSurcharge = 15f,
+                    BaseDistanceSurcharge = 25f,
                     PeakSurgeMultiplier = 1.0f,
                     MaxTechnicians = 15,
                     PolygonBoundary = new List<Point>
@@ -191,7 +191,7 @@ namespace WebCarWash.Infrastructure.Data
                     Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0004"),
                     ZoneName = "6th of October - Mall of Arabia & Palm Hills",
                     Status = ZoneStatus.ACTIVE,
-                    BaseDistanceSurcharge = 20f,
+                    BaseDistanceSurcharge = 35f,
                     PeakSurgeMultiplier = 1.0f,
                     MaxTechnicians = 12,
                     PolygonBoundary = new List<Point>
@@ -207,7 +207,7 @@ namespace WebCarWash.Infrastructure.Data
                     Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0005"),
                     ZoneName = "6th of October - Mall of Egypt & Dreamland",
                     Status = ZoneStatus.ACTIVE,
-                    BaseDistanceSurcharge = 25f,
+                    BaseDistanceSurcharge = 40f,
                     PeakSurgeMultiplier = 1.0f,
                     MaxTechnicians = 10,
                     PolygonBoundary = new List<Point>
@@ -223,7 +223,7 @@ namespace WebCarWash.Infrastructure.Data
                     Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
                     ZoneName = "East Cairo - Nasr City",
                     Status = ZoneStatus.ACTIVE,
-                    BaseDistanceSurcharge = 20f,
+                    BaseDistanceSurcharge = 25f,
                     PeakSurgeMultiplier = 1.0f,
                     MaxTechnicians = 10,
                     PolygonBoundary = new List<Point>
@@ -231,6 +231,118 @@ namespace WebCarWash.Infrastructure.Data
                         new(30.05f, 31.34f),
                         new(30.08f, 31.32f),
                         new(30.02f, 31.49f)
+                    }
+                },
+                new ServiceZone
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0006"),
+                    ZoneName = "New Cairo - 5th Settlement (Mivida, Hyde Park & Mountain View)",
+                    Status = ZoneStatus.ACTIVE,
+                    BaseDistanceSurcharge = 35f,
+                    PeakSurgeMultiplier = 1.0f,
+                    MaxTechnicians = 15,
+                    PolygonBoundary = new List<Point>
+                    {
+                        new(29.99f, 31.40f),
+                        new(30.05f, 31.40f),
+                        new(30.05f, 31.52f),
+                        new(29.99f, 31.52f)
+                    }
+                },
+                new ServiceZone
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0007"),
+                    ZoneName = "New Cairo - Al Rehab City",
+                    Status = ZoneStatus.ACTIVE,
+                    BaseDistanceSurcharge = 35f,
+                    PeakSurgeMultiplier = 1.0f,
+                    MaxTechnicians = 12,
+                    PolygonBoundary = new List<Point>
+                    {
+                        new(30.04f, 31.47f),
+                        new(30.08f, 31.47f),
+                        new(30.08f, 31.52f),
+                        new(30.04f, 31.52f)
+                    }
+                },
+                new ServiceZone
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0008"),
+                    ZoneName = "New Cairo - Madinaty",
+                    Status = ZoneStatus.ACTIVE,
+                    BaseDistanceSurcharge = 45f,
+                    PeakSurgeMultiplier = 1.0f,
+                    MaxTechnicians = 15,
+                    PolygonBoundary = new List<Point>
+                    {
+                        new(30.07f, 31.60f),
+                        new(30.12f, 31.60f),
+                        new(30.12f, 31.68f),
+                        new(30.07f, 31.68f)
+                    }
+                },
+                new ServiceZone
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0009"),
+                    ZoneName = "El Shorouk City (Al Burouj & Sodic East)",
+                    Status = ZoneStatus.ACTIVE,
+                    BaseDistanceSurcharge = 50f,
+                    PeakSurgeMultiplier = 1.0f,
+                    MaxTechnicians = 10,
+                    PolygonBoundary = new List<Point>
+                    {
+                        new(30.10f, 31.58f),
+                        new(30.18f, 31.58f),
+                        new(30.18f, 31.66f),
+                        new(30.10f, 31.66f)
+                    }
+                },
+                new ServiceZone
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0010"),
+                    ZoneName = "Maadi (Sarayat & New Maadi)",
+                    Status = ZoneStatus.ACTIVE,
+                    BaseDistanceSurcharge = 30f,
+                    PeakSurgeMultiplier = 1.0f,
+                    MaxTechnicians = 12,
+                    PolygonBoundary = new List<Point>
+                    {
+                        new(29.94f, 31.24f),
+                        new(29.98f, 31.24f),
+                        new(29.98f, 31.29f),
+                        new(29.94f, 31.29f)
+                    }
+                },
+                new ServiceZone
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0011"),
+                    ZoneName = "Mokattam (Uptown Cairo)",
+                    Status = ZoneStatus.ACTIVE,
+                    BaseDistanceSurcharge = 35f,
+                    PeakSurgeMultiplier = 1.0f,
+                    MaxTechnicians = 10,
+                    PolygonBoundary = new List<Point>
+                    {
+                        new(30.00f, 31.28f),
+                        new(30.04f, 31.28f),
+                        new(30.04f, 31.34f),
+                        new(30.00f, 31.34f)
+                    }
+                },
+                new ServiceZone
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0012"),
+                    ZoneName = "El Obour City (Golf City)",
+                    Status = ZoneStatus.ACTIVE,
+                    BaseDistanceSurcharge = 45f,
+                    PeakSurgeMultiplier = 1.0f,
+                    MaxTechnicians = 10,
+                    PolygonBoundary = new List<Point>
+                    {
+                        new(30.18f, 31.44f),
+                        new(30.25f, 31.44f),
+                        new(30.25f, 31.51f),
+                        new(30.18f, 31.51f)
                     }
                 }
             };

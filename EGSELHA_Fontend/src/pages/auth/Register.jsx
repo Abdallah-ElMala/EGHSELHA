@@ -21,7 +21,9 @@ import {
   AlertCircle,
   Clock,
   ShieldCheck,
-  RotateCcw
+  RotateCcw,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 const lightInputStyle = (hasError) => ({
@@ -61,6 +63,7 @@ export default function Register() {
     nationalId: ''
   });
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [globalError, setGlobalError] = useState(null);
 
@@ -165,9 +168,7 @@ export default function Register() {
         setOtpTimer(120); // 2 minutes
         setOtpMessage({
           type: 'info',
-          text: res.devCode
-            ? `Verification code sent to your email. Code: ${res.devCode}`
-            : 'A 6-digit verification code has been sent to your email (valid for 2 minutes).'
+          text: 'A 6-digit verification code has been sent to your email (valid for 2 minutes).'
         });
       } else {
         navigate(activeTab === 'customer' ? '/customer' : '/technician', { replace: true });
@@ -209,13 +210,11 @@ export default function Register() {
     setLoading(true);
     setOtpMessage(null);
     try {
-      const res = await sendEmailConfirmation(registeredEmail);
+      await sendEmailConfirmation(registeredEmail);
       setOtpTimer(120); // Reset timer to 2 minutes
       setOtpMessage({
         type: 'success',
-        text: res?.devCode
-          ? `A new code has been sent. Code: ${res.devCode}`
-          : 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).'
+        text: 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).'
       });
     } catch (err) {
       setOtpMessage({ type: 'error', text: err.message || 'Failed to resend code.' });
@@ -775,16 +774,39 @@ export default function Register() {
                     <KeyRound size={14} strokeWidth={1.6} color="var(--ink-muted)" />
                     Password
                   </label>
-                  <input
-                    type="password"
-                    value={form.password}
-                    onChange={(e) => handleInputChange('password', e.target.value)}
-                    onFocus={(e) => handleFocus(e, errors.password)}
-                    onBlur={(e) => handleBlur(e, errors.password)}
-                    placeholder="••••••••"
-                    dir="ltr"
-                    style={lightInputStyle(errors.password)}
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={form.password}
+                      onChange={(e) => handleInputChange('password', e.target.value)}
+                      onFocus={(e) => handleFocus(e, errors.password)}
+                      onBlur={(e) => handleBlur(e, errors.password)}
+                      placeholder="••••••••"
+                      dir="ltr"
+                      style={{ ...lightInputStyle(errors.password), paddingRight: '42px' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      style={{
+                        position: 'absolute',
+                        right: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'none',
+                        border: 'none',
+                        padding: '4px',
+                        cursor: 'pointer',
+                        color: 'var(--ink-muted)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      {showPassword ? <EyeOff size={16} strokeWidth={1.7} /> : <Eye size={16} strokeWidth={1.7} />}
+                    </button>
+                  </div>
                   <FieldError error={errors.password} />
                 </div>
 

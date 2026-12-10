@@ -100,9 +100,9 @@ namespace WebCarWash.API.Controllers
             var success = await _authService.RevokeRefreshTokenAsync(dto.RefreshToken, GetCurrentUserId());
             if (!success)
             {
-                return BadRequest(new { success = false, message = "رمز التحديث غير صالح أو لم يتم العثور على المستخدم." });
+                return BadRequest(new { success = false, message = "Invalid refresh token or user not found." });
             }
-            return Ok(new { success = true, message = "تم إلغاء صلاحية رمز التحديث بنجاح." });
+            return Ok(new { success = true, message = "Refresh token revoked successfully." });
         }
 
         /// <summary>
@@ -117,7 +117,7 @@ namespace WebCarWash.API.Controllers
             {
                 await _authService.RevokeRefreshTokenAsync(null, userId.Value);
             }
-            return Ok(new { success = true, message = "تم تسجيل الخروج بنجاح." });
+            return Ok(new { success = true, message = "Signed out successfully." });
         }
 
         /// <summary>
@@ -150,7 +150,7 @@ namespace WebCarWash.API.Controllers
             {
                 success = true,
                 twoFactorEnabled = enabled,
-                message = enabled ? "تم تفعيل التحقق بخطوتين (2FA) بنجاح." : "تم تعطيل التحقق بخطوتين (2FA)."
+                message = enabled ? "Two-factor authentication (2FA) enabled." : "Two-factor authentication (2FA) disabled."
             });
         }
 
@@ -224,9 +224,9 @@ namespace WebCarWash.API.Controllers
             var success = await _authService.ResetPasswordAsync(dto);
             if (!success)
             {
-                return BadRequest(new { success = false, message = "رمز استعادة كلمة المرور غير صالح أو انتهت صلاحيته." });
+                return BadRequest(new { success = false, message = "Password reset code is invalid or has expired." });
             }
-            return Ok(new { success = true, message = "تمت إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة." });
+            return Ok(new { success = true, message = "Password reset successfully. You can now sign in with your new password." });
         }
 
         /// <summary>
@@ -255,7 +255,7 @@ namespace WebCarWash.API.Controllers
             if (!userId.HasValue) return Unauthorized();
 
             var user = await _authService.GetUserByIdAsync(userId.Value);
-            if (user == null) return NotFound(new { message = "المستخدم غير موجود." });
+            if (user == null) return NotFound(new { message = "User not found." });
 
             return Ok(user);
         }

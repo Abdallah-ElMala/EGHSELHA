@@ -122,41 +122,47 @@ export default function CustomerBookWash() {
   const [selectedAddonIds, setSelectedAddonIds] = useState([])
 
   useEffect(() => {
-    customerApi.getCatalog()
-      .then((cat) => {
-        if (cat?.packages?.length) {
-          setPackages((prev) =>
-            cat.packages.map((dbPkg) => {
-              const local = prev.find((p) => p.id.toLowerCase() === dbPkg.id.toLowerCase()) || prev[1]
-              return { ...local, ...dbPkg, id: dbPkg.id.toLowerCase() }
-            })
-          )
-        }
-        if (Array.isArray(cat?.addOns)) {
-          setAddonsCatalog(
-            cat.addOns.map((a) => ({
-              id: a.id.toLowerCase(),
-              name: a.name,
-              price: a.price,
-              desc: a.description
-            }))
-          )
-        }
-        if (cat?.zones?.length) {
-          const normalizedZones = cat.zones
-            .map((z) => ({ ...z, id: z.id.toLowerCase() }))
-            .sort((a, b) => {
-              const aWest = /zayed|october/i.test(a.zoneName) ? 0 : 1
-              const bWest = /zayed|october/i.test(b.zoneName) ? 0 : 1
-              return aWest - bWest || a.zoneName.localeCompare(b.zoneName)
-            })
-          setZones(normalizedZones)
-          setSelectedZoneId((curr) =>
-            normalizedZones.some((z) => z.id === curr) ? curr : normalizedZones[0].id
-          )
-        }
-      })
-      .catch(console.error)
+    const fetchCatalog = () => {
+      customerApi.getCatalog()
+        .then((cat) => {
+          if (cat?.packages?.length) {
+            setPackages((prev) =>
+              cat.packages.map((dbPkg) => {
+                const local = prev.find((p) => p.id.toLowerCase() === dbPkg.id.toLowerCase()) || prev[1]
+                return { ...local, ...dbPkg, id: dbPkg.id.toLowerCase() }
+              })
+            )
+          }
+          if (Array.isArray(cat?.addOns)) {
+            setAddonsCatalog(
+              cat.addOns.map((a) => ({
+                id: a.id.toLowerCase(),
+                name: a.name,
+                price: a.price,
+                desc: a.description
+              }))
+            )
+          }
+          if (cat?.zones?.length) {
+            const normalizedZones = cat.zones
+              .map((z) => ({ ...z, id: z.id.toLowerCase() }))
+              .sort((a, b) => {
+                const aWest = /zayed|october/i.test(a.zoneName) ? 0 : 1
+                const bWest = /zayed|october/i.test(b.zoneName) ? 0 : 1
+                return aWest - bWest || a.zoneName.localeCompare(b.zoneName)
+              })
+            setZones(normalizedZones)
+            setSelectedZoneId((curr) =>
+              normalizedZones.some((z) => z.id === curr) ? curr : normalizedZones[0].id
+            )
+          }
+        })
+        .catch(console.error)
+    }
+
+    fetchCatalog()
+    window.addEventListener('focus', fetchCatalog)
+    return () => window.removeEventListener('focus', fetchCatalog)
   }, [])
 
   useEffect(() => {
@@ -483,7 +489,7 @@ export default function CustomerBookWash() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => navigate('/customer/profile')}
+                      onClick={() => navigate('/customer/profile?action=add-vehicle#vehicles')}
                       style={{
                         background: 'none',
                         border: 'none',
@@ -504,7 +510,7 @@ export default function CustomerBookWash() {
                   {vehicles.length === 0 ? (
                     <div style={{ padding: '18px', background: '#ffffff', border: '1px solid var(--hairline-light)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: '13px', color: 'var(--ink-secondary)' }}>No vehicles in your garage yet.</span>
-                      <button type="button" className="btn primary sm" onClick={() => navigate('/customer/profile')}>
+                      <button type="button" className="btn primary sm" onClick={() => navigate('/customer/profile?action=add-vehicle#vehicles')}>
                         Register vehicle
                       </button>
                     </div>

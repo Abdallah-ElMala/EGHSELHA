@@ -4,10 +4,10 @@ namespace WebCarWash.Application.DTOs.Auth
 {
     public class RefreshTokenRequestDto
     {
-        [Required(ErrorMessage = "رمز الوصول (Access Token) مطلوب.")]
+        [Required(ErrorMessage = "Access Token is required.")]
         public string AccessToken { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "رمز التحديث (Refresh Token) مطلوب.")]
+        [Required(ErrorMessage = "Refresh Token is required.")]
         public string RefreshToken { get; set; } = string.Empty;
     }
 }

@@ -1,13 +1,14 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { ArrowUpRight, ArrowRight, Play, X, Check } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { customerApi } from '../services/customerApi'
 import EghselhaLogo from '../component/EghselhaLogo'
 import Reveal from '../component/ui/Reveal'
 
-const PACKAGES = [
+const DEFAULT_PACKAGES = [
   {
-    id: 'basic-wash',
+    id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0003',
     index: '01',
     name: 'Basic Wash',
     subtitle: 'Routine exterior maintenance',
@@ -18,7 +19,7 @@ const PACKAGES = [
     highlights: ['Snow foam pre-soak', 'High-pressure rinse', 'Satin tire dressing', 'Exterior glass finish']
   },
   {
-    id: 'premium-wash',
+    id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001',
     index: '02',
     name: 'Premium Wash',
     subtitle: 'Full interior & exterior care',
@@ -36,7 +37,7 @@ const PACKAGES = [
     featured: true
   },
   {
-    id: 'deep-clean',
+    id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0002',
     index: '03',
     name: 'Deep Clean',
     subtitle: 'Steam extraction & leather care',
@@ -53,7 +54,7 @@ const PACKAGES = [
     ]
   },
   {
-    id: 'ultimate-detail',
+    id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0004',
     index: '04',
     name: 'Ultimate Detail',
     subtitle: 'Paint correction & 6-month ceramic',
@@ -97,10 +98,49 @@ const CRAFT_PILLARS = [
 export default function LandingHome() {
   const navigate = useNavigate()
   const { user, role, logout } = useAuth()
-  const [selectedPkgId, setSelectedPkgId] = useState('premium-wash')
+  const [packages, setPackages] = useState(DEFAULT_PACKAGES)
+  const [selectedPkgId, setSelectedPkgId] = useState(DEFAULT_PACKAGES[1].id)
   const [showFilm, setShowFilm] = useState(false)
 
-  const activePkg = PACKAGES.find((p) => p.id === selectedPkgId) || PACKAGES[1]
+  const loadLiveCatalog = useCallback(() => {
+    customerApi.getCatalog()
+      .then((cat) => {
+        if (cat?.packages?.length) {
+          const merged = cat.packages
+            .slice()
+            .sort((a, b) => Number(a.basePrice || 0) - Number(b.basePrice || 0))
+            .map((dbPkg, idx) => {
+              const dbId = (dbPkg.id || '').toLowerCase()
+              const local =
+                DEFAULT_PACKAGES.find((p) => p.id === dbId) ||
+                DEFAULT_PACKAGES.find((p) => p.name.toLowerCase() === (dbPkg.name || '').toLowerCase()) ||
+                DEFAULT_PACKAGES[idx % DEFAULT_PACKAGES.length]
+              return {
+                ...local,
+                id: dbId || local.id,
+                index: String(idx + 1).padStart(2, '0'),
+                name: dbPkg.name || local.name,
+                price: Number(dbPkg.basePrice ?? local.price),
+                duration: dbPkg.durationMinutes ? `${dbPkg.durationMinutes} min` : local.duration,
+                highlights: Array.isArray(dbPkg.includedServices) && dbPkg.includedServices.length > 0
+                  ? dbPkg.includedServices
+                  : local.highlights
+              }
+            })
+          setPackages(merged)
+          setSelectedPkgId((curr) => (merged.some((p) => p.id === curr) ? curr : (merged[1]?.id || merged[0].id)))
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    loadLiveCatalog()
+    window.addEventListener('focus', loadLiveCatalog)
+    return () => window.removeEventListener('focus', loadLiveCatalog)
+  }, [loadLiveCatalog])
+
+  const activePkg = packages.find((p) => p.id === selectedPkgId) || packages[1] || packages[0]
 
   const handleBookNow = (pkgId = null) => {
     if (user) {
@@ -580,7 +620,7 @@ export default function LandingHome() {
           >
             {/* Left: Interactive Architectural Menu Rows */}
             <div style={{ borderTop: '1px solid var(--hairline-light-strong)' }}>
-              {PACKAGES.map((pkg) => {
+              {packages.map((pkg) => {
                 const isSelected = pkg.id === activePkg.id
                 return (
                   <button

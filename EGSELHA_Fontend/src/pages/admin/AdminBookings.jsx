@@ -567,7 +567,7 @@ export default function AdminBookings() {
                   <div style={{
                     padding: '14px 16px',
                     borderRadius: '12px',
-                    border: '1px solid #f4f4f5',
+                    border: '1px solid rgba(198, 146, 73, 0.35)',
                     background: '#141415',
                     display: 'flex',
                     alignItems: 'center',
@@ -576,9 +576,9 @@ export default function AdminBookings() {
                     gap: '12px',
                   }}>
                     <div>
-                      <b style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>{selectedBooking.address || 'No address provided'}</b>
-                      <small style={{ fontSize: '11px', color: '#475569' }}>
-                        Distance: <b>{selectedBooking.distanceText || '—'}</b>
+                      <b style={{ fontSize: '14px', color: '#F0CB90', display: 'block', marginBottom: '2px' }}>{selectedBooking.address || 'No address provided'}</b>
+                      <small style={{ fontSize: '12px', color: '#D6A960' }}>
+                        Distance: <b style={{ color: '#F6E1B8' }}>{selectedBooking.distanceText || '—'}</b>
                         {selectedBooking.parkingLatitude && selectedBooking.parkingLongitude
                           ? ` · GPS: ${Number(selectedBooking.parkingLatitude).toFixed(4)}, ${Number(selectedBooking.parkingLongitude).toFixed(4)}`
                           : ''}

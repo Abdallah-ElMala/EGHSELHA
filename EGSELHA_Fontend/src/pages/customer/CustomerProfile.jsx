@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   Check,
   Camera,
@@ -27,6 +28,8 @@ import { validateProfile, validateVehicle, validateSavedAddress, extractApiError
 export default function CustomerProfile() {
   const { profile, vehicles, setVehicles, notify, refreshData } = useCustomer()
   const { user } = useAuth()
+  const location = useLocation()
+  const vehiclesSectionRef = useRef(null)
 
   // Edit Mode toggle for Personal Information section
   const [isEditing, setIsEditing] = useState(false)
@@ -71,6 +74,21 @@ export default function CustomerProfile() {
 
   // Add Vehicle Modal state
   const [vehicleModalOpen, setVehicleModalOpen] = useState(false)
+
+  // Deep-link from Booking page: scroll to Vehicles section & open Register New Vehicle modal
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const shouldAddVehicle = params.get('action') === 'add-vehicle'
+    if (shouldAddVehicle || location.hash === '#vehicles') {
+      const timer = setTimeout(() => {
+        vehiclesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        if (shouldAddVehicle) {
+          setVehicleModalOpen(true)
+        }
+      }, 120)
+      return () => clearTimeout(timer)
+    }
+  }, [location.search, location.hash])
   const [make, setMake] = useState('')
   const [model, setModel] = useState('')
   const [year, setYear] = useState(2023)
@@ -478,7 +496,7 @@ export default function CustomerProfile() {
       </div>
 
       {/* SECTION 2: Registered Vehicles (with Delete Icon & Size Type only without multiplier) */}
-      <div className="panel" style={{ borderRadius: '18px', padding: '24px' }}>
+      <div id="vehicles" ref={vehiclesSectionRef} className="panel" style={{ borderRadius: '18px', padding: '24px', scrollMarginTop: '90px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <div>
             <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: '#171717' }}>

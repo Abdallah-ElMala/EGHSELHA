@@ -1,5 +1,5 @@
 // src/pages/auth/Login.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import EghselhaLogo from '../../component/EghselhaLogo';
@@ -12,9 +12,9 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
-  User,
-  Wrench,
   ShieldCheck,
+  Eye,
+  EyeOff,
   X
 } from 'lucide-react';
 
@@ -48,6 +48,7 @@ export default function Login() {
   const location = useLocation();
 
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [globalMessage, setGlobalMessage] = useState(null);
@@ -156,9 +157,7 @@ export default function Login() {
         setEmailVerifyTimer(120);
         setGlobalMessage({
           type: 'info',
-          text: res.devCode
-            ? `Please verify your email first. Verification code: ${res.devCode}`
-            : 'Please verify your email first. A 6-digit code has been sent to your email (valid for 2 minutes).'
+          text: 'Please verify your email first. A 6-digit code has been sent to your email (valid for 2 minutes).'
         });
         setLoading(false);
         return;
@@ -235,9 +234,7 @@ export default function Login() {
       setEmailVerifyTimer(120);
       setGlobalMessage({
         type: 'info',
-        text: res?.devCode
-          ? `A new verification code has been sent. Code: ${res.devCode}`
-          : 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).'
+        text: 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).'
       });
     } catch (err) {
       setGlobalMessage({ type: 'error', text: err.message || 'Failed to resend code.' });
@@ -260,9 +257,7 @@ export default function Login() {
       setForgotResendTimer(45);
       setForgotMessage({
         type: 'success',
-        text: res?.devCode
-          ? `Password reset code sent! (Verification Code: ${res.devCode})`
-          : 'Verification code has been sent to your email.'
+        text: 'Verification code has been sent to your email.'
       });
     } catch (err) {
       setForgotMessage({ type: 'error', text: err.message || 'An error occurred while sending the email.' });
@@ -280,9 +275,7 @@ export default function Login() {
       setForgotResendTimer(45);
       setForgotMessage({
         type: 'success',
-        text: res?.devCode
-          ? `New verification code sent! (Verification Code: ${res.devCode})`
-          : 'A fresh verification code has been sent to your email.'
+        text: 'A fresh verification code has been sent to your email.'
       });
     } catch (err) {
       setForgotMessage({ type: 'error', text: err.message || 'Failed to resend code.' });
@@ -799,26 +792,49 @@ export default function Login() {
                     Forgot password?
                   </button>
                 </div>
-                <input
-                  type="password"
-                  value={form.password}
-                  onChange={(e) => handleInputChange('password', e.target.value)}
-                  placeholder="••••••••"
-                  dir="ltr"
-                  style={lightInputStyle(errors.password)}
-                  onFocus={(e) => {
-                    if (!errors.password) {
-                      e.target.style.borderColor = 'var(--bronze)';
-                      e.target.style.boxShadow = '0 0 0 3px rgba(166, 124, 55, 0.12)';
-                    }
-                  }}
-                  onBlur={(e) => {
-                    if (!errors.password) {
-                      e.target.style.borderColor = 'var(--hairline-light-strong)';
-                      e.target.style.boxShadow = 'none';
-                    }
-                  }}
-                />
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={(e) => handleInputChange('password', e.target.value)}
+                    placeholder="••••••••"
+                    dir="ltr"
+                    style={{ ...lightInputStyle(errors.password), paddingRight: '42px' }}
+                    onFocus={(e) => {
+                      if (!errors.password) {
+                        e.target.style.borderColor = 'var(--bronze)';
+                        e.target.style.boxShadow = '0 0 0 3px rgba(166, 124, 55, 0.12)';
+                      }
+                    }}
+                    onBlur={(e) => {
+                      if (!errors.password) {
+                        e.target.style.borderColor = 'var(--hairline-light-strong)';
+                        e.target.style.boxShadow = 'none';
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    style={{
+                      position: 'absolute',
+                      right: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'none',
+                      border: 'none',
+                      padding: '4px',
+                      cursor: 'pointer',
+                      color: 'var(--ink-muted)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    {showPassword ? <EyeOff size={16} strokeWidth={1.7} /> : <Eye size={16} strokeWidth={1.7} />}
+                  </button>
+                </div>
                 <FieldError error={errors.password} />
               </div>
 
