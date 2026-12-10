@@ -16,7 +16,8 @@ namespace WebCarWash.Infrastructure.ConfigrationClass
             builder.ToTable("ServicePackages");
             builder.HasKey(sp => sp.Id);
             builder.Property(sp => sp.Name).IsRequired().HasMaxLength(100);
-            builder.Property(sp => sp.IncludedServices).HasConversion(JsonValueConverter.Create<string>());
+            builder.Property(sp => sp.IncludedServices)
+                .HasConversion(JsonValueConverter.Create<string>(), JsonValueConverter.CreateComparer<string>());
         }
     }
 }

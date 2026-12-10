@@ -24,7 +24,7 @@ namespace WebCarWash.Infrastructure.ConfigrationClass
 
             // Store the polygon coordinates as JSON in SQL Server.
             builder.Property(sz => sz.PolygonBoundary)
-                .HasConversion(JsonValueConverter.Create<Point>())
+                .HasConversion(JsonValueConverter.Create<Point>(), JsonValueConverter.CreateComparer<Point>())
                 .HasColumnType("nvarchar(max)");
 
             builder.HasOne(sz => sz.Admin)

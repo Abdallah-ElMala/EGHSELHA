@@ -17,7 +17,8 @@ namespace WebCarWash.Infrastructure.ConfigrationClass
             builder.Property(t => t.NationalId).IsRequired().HasMaxLength(14);
             builder.HasIndex(t => t.NationalId).IsUnique();
             builder.Property(t => t.VanLevel).HasMaxLength(100);
-            builder.Property(t => t.VerifiedEquipment).HasConversion(JsonValueConverter.Create<string>());
+            builder.Property(t => t.VerifiedEquipment)
+                .HasConversion(JsonValueConverter.Create<string>(), JsonValueConverter.CreateComparer<string>());
 
             builder.HasOne(t => t.ServiceZone)
                 .WithMany(z => z.Technicians)
