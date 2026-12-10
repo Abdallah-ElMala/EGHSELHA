@@ -3,6 +3,75 @@ import { API_ORIGIN, authFetch, apiRequest } from './apiClient';
 
 const BASE_URL = `${API_ORIGIN}/api/Technicians`;
 
+/**
+ * Compresses and converts any uploaded image (JPG/PNG/etc.) into a lightweight .webp file
+ * (max 1280px dimension, 80% quality) on the client before uploading.
+ */
+async function compressImageToWebP(file, maxDimension = 1280, quality = 0.8) {
+  if (!file || typeof file === 'string' || !file.type?.startsWith('image/')) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        if (width > maxDimension || height > maxDimension) {
+          if (width >= height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const baseName = (file.name || 'photo').replace(/\.[^/.]+$/, '');
+            const webpFile = new File([blob], `${baseName}.webp`, {
+              type: 'image/webp',
+              lastModified: Date.now(),
+            });
+            resolve(webpFile);
+          },
+          'image/webp',
+          quality
+        );
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export const technicianApi = {
   // 1. Fetch Dashboard data
   getDashboard: async () => {
@@ -109,8 +178,9 @@ export const technicianApi = {
     });
   },
   uploadQAPhotoFile: async (id, file, photoType = 'BEFORE', category = 'FRONT', latitude = 0, longitude = 0) => {
+    const optimizedFile = await compressImageToWebP(file);
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', optimizedFile);
     formData.append('photoType', photoType);
     formData.append('category', category);
     formData.append('latitude', String(latitude));
