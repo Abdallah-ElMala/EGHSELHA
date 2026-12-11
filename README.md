@@ -1,99 +1,114 @@
 # 🚗 EGHSELHA (إغسلها) — On-Demand Mobile Car Wash Platform
 
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC292B?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **EGHSELHA** is a modern, full-stack on-demand and scheduled mobile car wash and detailing platform. It connects vehicle owners with certified, mobile-equipped detailers who travel directly to the customer's parked location, eliminating the need to wait in line at traditional brick-and-mortar car washes.
+> **EGHSELHA** is a full-stack, on-demand and scheduled mobile car wash & detailing platform. It connects vehicle owners with certified, mobile-equipped technicians who travel directly to the customer's parked vehicle—eliminating the need to drive to or wait in line at traditional car washes.
 
 ---
 
 ## 📑 Table of Contents
 - [Architecture Overview](#-architecture-overview)
 - [Key Features](#-key-features)
-  - [Customer Portal](#1-customer-portal)
-  - [Technician Portal](#2-technician-portal)
-  - [Backend & Pricing Engine](#3-backend--pricing-engine)
+  - [1. Authentication & Security](#1-authentication--security)
+  - [2. Customer Portal](#2-customer-portal)
+  - [3. Technician Portal](#3-technician-portal)
+  - [4. Admin Portal](#4-admin-portal)
+  - [5. Backend & Domain Engine](#5-backend--domain-engine)
 - [Pricing Formula & Business Rules](#-pricing-formula--business-rules)
 - [Technology Stack](#-technology-stack)
 - [Project Structure](#-project-structure)
 - [Getting Started & Local Setup](#-getting-started--local-setup)
-- [API Documentation](#-api-documentation)
-- [Contributing & License](#-contributing--license)
+- [Environment & Configuration](#-environment--configuration)
+- [API Endpoints Overview](#-api-endpoints-overview)
+- [Deployment](#-deployment)
 
 ---
 
 ## 🏛 Architecture Overview
 
-EGHSELHA follows **Clean Architecture** and **Domain-Driven Design (DDD)** principles to separate concerns between business domain logic, data persistence, and API exposure:
+The backend (`WebCarWash`) follows **Clean Architecture** and **Domain-Driven Design (DDD)** principles to cleanly separate domain entities, application contracts, infrastructure persistence, and HTTP API exposure:
 
-```
-├── WebCarWash.Domain           # Enterprise Entities, Value Objects & Domain Enums
-├── WebCarWash.Application      # DTOs, Service Interfaces, Business Contracts
-├── WebCarWash.Infrastructure   # EF Core DbContext, Configurations, Services, Migrations
-├── WebCarWash.API              # ASP.NET Core Controllers, Middlewares, Dependency Injection
-└── EGSELHA_Fontend             # React + Vite Frontend SPA (Customer & Technician Portals)
+```text
+EGHSELHA/
+├── WebCarWash/
+│   ├── WebCarWash.Domain           # Entities, Domain Enums & Core Business Models
+│   ├── WebCarWash.Application      # DTOs, Service Interfaces & Common Contracts
+│   ├── WebCarWash.Infrastructure   # EF Core DbContext, Configurations, Repositories, Security & Migrations
+│   └── WebCarWash.API              # ASP.NET Core 8 Web API Controllers, Swagger & DI
+├── EGSELHA_Fontend/                # React 19 + Vite SPA (Landing, Auth, Customer, Technician & Admin Portals)
+└── run-all.bat                     # One-click Windows script to launch Backend + Frontend
 ```
 
 ---
 
 ## 🌟 Key Features
 
-### 1. Customer Portal
-* **Interactive Home Landing Page (`CustomerHome.jsx`)**:
-  * Real-time active wash tracker banner for in-progress bookings.
-  * Hero quick-booking flow with 1-click garage car selection.
-  * 4-Tier visual package cards with direct deep-linking to booking.
-  * 3-Step service workflow explanation and subscription promotional banners.
-* **Smart Booking Engine (`CustomerBookWash.jsx`)**:
-  * Dynamic pricing calculator responding in real-time to vehicle size multipliers, add-ons, and subscription discounts.
-  * Utility requirement validation (water/electricity mobile van dispatch).
-  * Fast Track (on-demand within 5 km) vs. Scheduled time-slot picker.
-  * Saved address selection or custom address creation with 1-click save.
-* **Booking & Invoice Management (`CustomerBookBookings.jsx`)**:
-  * Mandatory 200 EGP upfront deposit confirmation flow.
-  * Live technician status indicators (`PENDING`, `DEPOSIT_PAID`, `DISPATCHED`, `ARRIVED`, `WASHING`, `COMPLETED`).
-  * On-site upsell decision banner (Approve/Decline technician extra charge requests).
-  * Electronic tax invoice viewer and printer modal.
-* **Garage & Locations Manager (`CustomerProfile.jsx` & `CustomerVehicles.jsx`)**:
-  * Vehicle registration with size categorization (Sedan, SUV, Truck/Van).
-  * Saved parking locations and gate notes management.
-  * Cascade deletion handling with instant database synchronization.
-* **Review & Loyalty System (`CustomerReviews.jsx`)**:
-  * Multi-metric feedback rating (Punctuality, Cleanliness, Professionalism).
-  * Quality tags selection, technician tipping, and written feedback.
-  * Automated +50 Loyalty Points award per completed review.
+### 1. Authentication & Security
+* **Role-Based Access Control (RBAC)**: Supports `Customer`, `Technician`, and `Admin` roles via JWT Bearer tokens.
+* **Google OAuth 2.0**: Seamless sign-in integration alongside standard email/password registration and login (`Login.jsx`, `Register.jsx`).
+* **SMTP Email Notifications**: Configurable SMTP integration for transactional emails.
 
-### 2. Technician Portal
+### 2. Customer Portal
+* **Interactive Home & Dashboard (`CustomerHome.jsx`, `CustomerDashboard.jsx`)**:
+  * Real-time active wash tracker banner for in-progress bookings.
+  * Quick-booking flow with 1-click garage vehicle selection.
+  * 4-Tier visual package cards with direct deep-linking to booking.
+* **Smart Booking Engine (`CustomerBookWash.jsx`)**:
+  * Dynamic pricing calculator responding in real-time to vehicle size multipliers, add-ons, distance/surge fees, and subscription discounts.
+  * Utility requirement validation (water/electricity mobile van dispatch).
+  * **Fast Track** (on-demand) vs. **Scheduled** time-slot picker.
+  * Interactive **Leaflet** map & saved address selection with gate/parking notes.
+* **Booking, Upsells & Invoice Management (`CustomerBookings.jsx`)**:
+  * Mandatory **200 EGP** upfront deposit confirmation flow.
+  * Live booking lifecycle tracking (`PENDING` ➔ `DEPOSIT_PAID` ➔ `DISPATCHED` ➔ `ARRIVED` ➔ `WASHING` ➔ `COMPLETED`).
+  * On-site **Inspection Upsell** decision banner (Approve or Decline technician extra-charge requests).
+  * Electronic invoice viewer.
+* **Garage & Profile Manager (`CustomerVehicles.jsx`, `CustomerProfile.jsx`)**:
+  * Vehicle registration with size categorization (`Sedan`, `SUV`, `Truck/Van`).
+  * Saved parking locations and cascade deletion synchronization.
+* **Reviews & Loyalty Points (`CustomerReviews.jsx`)**:
+  * Multi-metric feedback rating, quality tags, technician tipping, and **Loyalty Points** rewards.
+
+### 3. Technician Portal
 * **Technician Dashboard (`Dashboard.jsx`)**:
-  * Online/Offline toggle with real-time GPS coordinate broadcasting.
-  * 45-second job offer countdown dispatch with acceptance and rejection.
-  * Daily earnings counters and acceptance rate KPI widgets.
-* **Job Execution & Verification (`JobDetails.jsx`)**:
+  * Online/Offline availability toggle with GPS coordinate broadcasting.
+  * Real-time **Job Offer** dispatch with acceptance/rejection countdown.
+  * Daily earnings and acceptance rate KPI widgets.
+* **Job Execution & PhotoQA (`Jobs.jsx`, `JobDetails.jsx`)**:
   * Step-by-step workflow: `On The Way` ➔ `Arrived` ➔ `Start Wash` ➔ `Completed`.
   * Pre-wash and post-wash **PhotoQA** audit uploads.
-  * On-site inspection extra-charge upsell proposals.
-* **Earnings & Automated Payouts (`Earnings.jsx`)**:
-  * Detailed breakdown of completed wash earnings and customer tips.
-  * Instant bank / Instapay payout requests.
+  * On-site inspection extra-charge upsell proposals (`InspectionUpsell`).
+* **Earnings, Notifications & Profile (`Earnings.jsx`, `Notifications.jsx`, `Profile.jsx`, `SettingsPage.jsx`)**:
+  * Breakdown of completed wash earnings and customer tips.
+  * Payout request tracking and real-time notifications.
 
-### 3. Backend & Pricing Engine
-* **Entity Framework Core 8** with Microsoft SQL Server persistence.
-* **Custom JSON Value Comparers** for collections (`SavedAddresses`, `EvidenceUrls`, `SelectedTags`).
-* **Relational Cascade Constraints** protecting data integrity between customers, vehicles, bookings, payments, and reviews.
-* Fully interactive **Swagger / OpenAPI** explorer.
+### 4. Admin Portal
+* **Operations Overview (`AdminDashboard.jsx`)**: Platform-wide KPIs, revenue, and active bookings monitoring.
+* **Bookings & Customers (`AdminBookings.jsx`, `AdminCustomers.jsx`)**: Full booking lifecycle oversight and customer account management.
+* **Technician Onboarding & Management (`AdminTechnicians.jsx`)**: Review `TechnicianApplication` and `TechnicianDocument` submissions, approve/reject technicians, and monitor status.
+* **Service Catalog & Zones (`AdminCatalogZones.jsx`)**: Manage `ServicePackage`, `AddOn` pricing, and active `ServiceZone` coverage areas.
+* **Disputes & Payouts (`AdminDisputes.jsx`, `AdminPayouts.jsx`)**: Resolve customer/technician disputes and approve technician payout requests.
+
+### 5. Backend & Domain Engine
+* **Entity Framework Core 8** with **Microsoft SQL Server** persistence and migrations.
+* **22 Domain Entities** including `Booking`, `Vehicle`, `Customer`, `Technician`, `TechnicianApplication`, `ServicePackage`, `AddOn`, `ServiceZone`, `JobOffer`, `InspectionUpsell`, `PhotoQA`, `Payment`, `Payout`, `Invoice`, `Dispute`, `Review`, `Point`, and `Notification`.
+* **AutoMapper** for clean DTO-to-Entity mapping.
+* Interactive **Swagger / OpenAPI** documentation.
 
 ---
 
 ## 💰 Pricing Formula & Business Rules
 
-All prices follow the deterministic formula defined in the project specification:
+All prices follow the deterministic formula:
 
 $$\text{Final Price} = \Big[ \big(\text{Base Package Price} \times \text{Vehicle Multiplier}\big) + \text{Add-Ons Subtotal} + \big(\text{Distance Fee} \times \text{Surge Multiplier}\big) \Big] \times \text{Plan Discount}$$
 
-### 1. Detailing Packages
+### Detailing Packages
 | Package | Base Price | Duration | Utilities Required | Highlights |
 | :--- | :--- | :--- | :--- | :--- |
 | **Basic Wash** | **200 EGP** | 30 mins | Water | Snow Foam, Pressure Rinse, Glass & Tire Gloss |
@@ -101,68 +116,67 @@ $$\text{Final Price} = \Big[ \big(\text{Base Package Price} \times \text{Vehicle
 | **Deep Clean** | **500 EGP** | 90 mins | Water + Electricity | Steam Upholstery Extraction, AC Sanitizing |
 | **Ultimate Detail** | **700 EGP** | 140 mins | Water + Electricity + Garage | Clay Bar Decontamination, Machine Polish, 6-Mo Ceramic |
 
-### 2. Vehicle Size Multipliers
-* **Sedan**: `1.0×` (Standard base price)
-* **SUV / Crossover**: `1.25×` (+25%)
-* **Truck / Van**: `1.50×` (+50%)
-
-### 3. Optional Extra Add-Ons
-* **Engine Bay Steam Cleaning**: `+150 EGP`
-* **Ozone Odor & Bacteria Elimination**: `+120 EGP`
-* **Leather Deep Feed & UV Shield**: `+100 EGP`
-* **Rain-X Hydrophobic Glass Coat**: `+80 EGP`
-
-### 4. Subscription & Plan Discounts
-* **Fast Track / Scheduled (One-Time)**: `0%` discount
-* **Weekly Subscription**: `10%` discount
-* **Monthly Subscription**: `15%` discount
-* **Mandatory Upfront Deposit**: `200 EGP` (applied against total bill upon completion)
+### Vehicle Size Multipliers & Plan Discounts
+* **Sedan**: `1.0×` | **SUV / Crossover**: `1.25×` | **Truck / Van**: `1.50×`
+* **One-Time (Fast Track / Scheduled)**: `0%` discount
+* **Weekly Subscription**: `10%` discount | **Monthly Subscription**: `15%` discount
+* **Mandatory Upfront Deposit**: `200 EGP` (applied toward the final bill upon completion)
 
 ---
 
 ## 🛠 Technology Stack
 
-### Frontend
-- **Framework**: [React 18](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **Routing**: [React Router 6](https://reactrouter.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Styling**: Responsive Vanilla CSS & Modern Design System
+### Frontend (`EGSELHA_Fontend`)
+- **Framework**: React 19.3 + Vite 8.3
+- **Routing**: React Router DOM 7.18
+- **Styling & Icons**: Tailwind CSS 3.4, Lucide React
+- **Maps**: Leaflet 1.9
 
-### Backend
-- **Framework**: [ASP.NET Core 8.0 Web API](https://learn.microsoft.com/aspnet/core)
-- **ORM**: [Entity Framework Core 8.0](https://learn.microsoft.com/ef/core)
-- **Database**: [Microsoft SQL Server](https://www.microsoft.com/sql-server)
-- **Documentation**: [Swagger / Swashbuckle](https://swagger.io/)
+### Backend (`WebCarWash`)
+- **Framework**: ASP.NET Core 8.0 Web API
+- **ORM & Database**: Entity Framework Core 8.0 + Microsoft SQL Server
+- **Auth & Mapping**: JWT Bearer Authentication, AutoMapper 12
+- **API Docs**: Swashbuckle / Swagger
 
 ---
 
 ## 📁 Project Structure
 
 ```bash
-EGHSELHA/
-├── EGHSELHA Solution/
-│   └── EGHSELHA/                     # Domain Class Library
-├── EGSELHA_Fontend/
-│   ├── src/
-│   │   ├── component/                # Reusable UI Components (PageTitle, Topbar, Sidebar)
-│   │   ├── context/                  # CustomerContext & TechnicianContext
-│   │   ├── layouts/                  # CustomerLayout & TechnicianLayout
-│   │   ├── pages/
-│   │   │   ├── customer/             # Home, BookWash, Bookings, Profile, Reviews, Vehicles
-│   │   │   └── technician/           # Dashboard, JobDetails, Earnings, Jobs, Profile
-│   │   ├── routes/                   # AppRoutes (Central Route Mapping)
-│   │   └── services/                 # customerApi.js & technicianApi.js
-│   ├── package.json
-│   └── vite.config.js
+EGHSELHA-main/
 ├── WebCarWash/
-│   ├── WebCarWash.API/               # Controllers, Middlewares, Program.cs
-│   ├── WebCarWash.Application/       # DTOs, Business Interfaces
-│   ├── WebCarWash.Domain/            # Entities, Domain Enums
-│   ├── WebCarWash.Infrastructure/    # DbContext, Entity Configurations, Services
-│   └── WebCarWash.sln                # Visual Studio .NET Solution
-├── run-all.bat                       # One-click startup script for Backend & Frontend
-├── .gitignore
-└── README.md
+│   ├── WebCarWash.Domain/
+│   │   ├── Entities/               # 22 Domain Entities (Booking, Vehicle, Dispute, Payout, etc.)
+│   │   └── Enums/                  # 14 Domain Enums (BookingStatus, UserRole, VehicleSize, etc.)
+│   ├── WebCarWash.Application/
+│   │   ├── Common/                 # Shared helpers & responses
+│   │   ├── DTOs/                   # Request/Response Data Transfer Objects
+│   │   └── Interfaces/             # Service & Repository contracts
+│   ├── WebCarWash.Infrastructure/
+│   │   ├── ConfigurationClass/     # EF Core Fluent API entity configurations
+│   │   ├── Data/                   # ApplicationDbContext & Seeders
+│   │   ├── Migrations/             # EF Core database migrations
+│   │   ├── Repositories/           # Data access implementations
+│   │   ├── Security/               # JWT & password hashing utilities
+│   │   └── Services/               # Business logic & email services
+│   └── WebCarWash.API/
+│       ├── Controllers/            # Auth, Customers, Technicians, Admins, Test
+│       └── Program.cs              # Middleware, CORS, JWT, Swagger & DI setup
+├── EGSELHA_Fontend/
+│   ├── public/                     # Static assets & demo media
+│   └── src/
+│       ├── component/              # Shared UI components
+│       ├── context/                # React Context providers (Auth, Customer, Technician)
+│       ├── layouts/                # Role-based layouts
+│       ├── pages/
+│       │   ├── auth/               # Login, Register
+│       │   ├── customer/           # Home, Dashboard, BookWash, Bookings, Vehicles, Profile, Reviews
+│       │   ├── technician/         # Dashboard, Jobs, JobDetails, Earnings, Notifications, Profile, Settings
+│       │   └── admin/              # Dashboard, Bookings, Customers, Technicians, CatalogZones, Disputes, Payouts
+│       ├── routes/                 # Protected & role-based routing
+│       └── services/               # API client & endpoint wrappers
+├── app-mockup.html                 # Interactive UI/UX mockup
+└── run-all.bat                     # Windows quick-start launcher
 ```
 
 ---
@@ -171,72 +185,70 @@ EGHSELHA/
 
 ### Prerequisites
 - [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Node.js](https://nodejs.org/) (v18.0 or newer)
-- [Microsoft SQL Server](https://www.microsoft.com/sql-server) (LocalDB, Express, or Developer Edition)
+- [Node.js (v18+)](https://nodejs.org/) & `npm`
+- [Microsoft SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (LocalDB or SQL Server Express/Developer)
 
-### 1. Database Configuration
-In `WebCarWash/WebCarWash.API/appsettings.json`, verify your SQL Server connection string:
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=.;Database=WebCarWashDb;Trusted_Connection=True;TrustServerCertificate=True;"
-  }
-}
+### Quick Start (Windows)
+You can launch both the Backend API and Frontend dev server together using the included batch script:
+```bash
+run-all.bat
 ```
-*Note: The database `WebCarWashDb` and seed data are automatically initialized on first run via `DbInitializer.cs`.*
+* **Frontend**: `http://localhost:5173`
+* **Backend Swagger**: `http://localhost:58300/swagger`
 
-### 2. One-Click Launch (Windows)
-Double-click `run-all.bat` or run in terminal:
-```powershell
-.\run-all.bat
-```
-This automatically launches both the .NET API backend and the Vite frontend dev server.
+### Manual Setup
 
-### 3. Manual Launch
-
-#### Backend API:
+#### 1. Backend (`WebCarWash`)
 ```bash
 cd WebCarWash/WebCarWash.API
 dotnet restore
-dotnet build
+dotnet ef database update --project ../WebCarWash.Infrastructure
 dotnet run
 ```
-*Backend runs on: `http://localhost:58300` (Swagger: `http://localhost:58300/swagger`)*
 
-#### Frontend SPA:
+#### 2. Frontend (`EGSELHA_Fontend`)
 ```bash
 cd EGSELHA_Fontend
 npm install
+cp .env.example .env
 npm run dev
 ```
-*Frontend runs on: `http://localhost:5173`*
 
 ---
 
-## 📡 API Documentation
+## ⚙ Environment & Configuration
 
-| Method | Endpoint | Description |
+### Frontend (`EGSELHA_Fontend/.env`)
+```env
+VITE_API_ORIGIN=http://localhost:58300
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
+```
+
+### Backend (`WebCarWash/WebCarWash.API/appsettings.json`)
+Refer to `appsettings.Production.example.json` for all required sections:
+- `ConnectionStrings:DefaultConnection` — SQL Server connection string
+- `Jwt` — `Issuer`, `Audience`, `Key`, `ExpirationMinutes`
+- `AdminSeed` — Initial admin account credentials
+- `Smtp` — Email server settings for notifications
+- `Cors` — `AllowedOrigins` & `AllowVercelPreviews`
+
+---
+
+## 📡 API Endpoints Overview
+
+| Controller | Base Route | Responsibility |
 | :--- | :--- | :--- |
-| **GET** | `/api/Customers/profile` | Get customer profile, wallet, points, saved addresses |
-| **PUT** | `/api/Customers/profile` | Update customer personal information |
-| **GET** | `/api/Customers/vehicles` | List all registered garage vehicles |
-| **POST** | `/api/Customers/vehicles` | Register a new vehicle |
-| **DELETE** | `/api/Customers/vehicles/{id}` | Delete a vehicle and cascade clean its bookings |
-| **GET** | `/api/Customers/bookings` | Retrieve customer booking history |
-| **POST** | `/api/Customers/bookings` | Create a new wash booking |
-| **GET** | `/api/Customers/bookings/{id}` | Get full details of a single booking |
-| **POST** | `/api/Customers/bookings/{id}/deposit` | Pay mandatory 200 EGP upfront deposit |
-| **POST** | `/api/Customers/upsells/{id}/decision` | Approve or decline inspection extra charge |
-| **GET** | `/api/Customers/reviews` | Retrieve all customer submitted reviews |
-| **POST** | `/api/Customers/bookings/{id}/reviews` | Submit star rating, tags, comment, and tip |
-| **POST** | `/api/Customers/bookings/{id}/disputes` | Open customer quality dispute |
-| **POST** | `/api/Customers/addresses` | Add a saved parking address |
-| **DELETE** | `/api/Customers/addresses` | Remove a saved parking address |
+| `AuthController` | `/api/auth` | Registration, Login, Google OAuth, JWT issuance |
+| `CustomersController` | `/api/customers` | Vehicles, Saved Addresses, Bookings, Upsell responses, Reviews |
+| `TechniciansController` | `/api/technicians` | Availability/GPS, Job Offers, Wash Lifecycle, PhotoQA, Upsells, Earnings |
+| `AdminsController` | `/api/admins` | Dashboard KPIs, Catalog/Zones, Technician Approval, Disputes, Payouts |
+| `TestController` | `/api/test` | Health & connectivity checks |
+
+Explore and test all endpoints interactively via Swagger UI at `/swagger`.
 
 ---
 
-## 👥 Authors & License
+## 🌐 Deployment
 
-Developed with ❤️ as part of the **EGHSELHA Mobile Detailing Project**.
-
-Licensed under the [MIT License](LICENSE).
+* **Frontend**: Configured for **Vercel** (`EGSELHA_Fontend/vercel.json`).
+* **Backend**: Ready for **MonsterASP.NET** or any ASP.NET Core 8 hosting with SQL Server (see `appsettings.Production.example.json`).
