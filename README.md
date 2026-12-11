@@ -18,7 +18,7 @@
 
 <br/>
 
-[**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
+[**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
 
 </div>
 
@@ -30,13 +30,19 @@
 
 ## 🎬 Demo & Preview
 
+<div align="center">
+
+[![Watch Full Demo Video](https://img.shields.io/badge/▶_Watch_Full_Demo_Video-Google_Drive-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link)
+
+</div>
+
 <!-- Replace with your actual screenshots or GIF -->
 | Customer Booking & Map | Technician Job Flow | Admin Dashboard |
 | :---: | :---: | :---: |
 | *Add screenshot here* | *Add screenshot here* | *Add screenshot here* |
 
 > [!TIP]
-> A demo video is included in the repository at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
+> A local copy of the demo video is also included in the repository at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
 
 ---
 
