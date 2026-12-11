@@ -1,9 +1,12 @@
 <div align="center">
 
 # 🚗 EGHSELHA · إغسلها
-### *On-Demand & Scheduled Mobile Car Wash Platform*
 
-**Stop driving to the car wash. Let the car wash drive to you.**
+<a href="https://github.com/Abdallah-ElMala/EGHSELHA">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=On-Demand+%26+Scheduled+Mobile+Car+Wash;Stop+Driving+to+the+Car+Wash.;Let+the+Car+Wash+Drive+to+You.;Built+with+.NET+8+%2B+React+19+%2B+SQL+Server" alt="Typing SVG" />
+</a>
+
+<br/>
 
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![React 19](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
@@ -12,6 +15,8 @@
 [![SQL Server](https://img.shields.io/badge/SQL_Server-CC292B?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![JWT Auth](https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](https://opensource.org/licenses/MIT)
+
+<br/>
 
 [**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
 
@@ -30,7 +35,8 @@
 | :---: | :---: | :---: |
 | *Add screenshot here* | *Add screenshot here* | *Add screenshot here* |
 
-> 🎥 A demo video is also included in the repository at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
+> [!TIP]
+> A demo video is included in the repository at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
 
 ---
 
@@ -100,7 +106,9 @@ $$\text{Final Price} = \Big[ \big(\text{Base Package Price} \times \text{Vehicle
 
 - **Vehicle Multipliers:** `Sedan (1.0×)` • `SUV / Crossover (1.25×)` • `Truck / Van (1.50×)`
 - **Plan Discounts:** `One-Time (0%)` • `Weekly Subscription (10% OFF)` • `Monthly Subscription (15% OFF)`
-- **Upfront Deposit:** Mandatory **200 EGP** deposit applied toward the final bill upon completion.
+
+> [!IMPORTANT]
+> A mandatory **200 EGP** upfront deposit is required to confirm any booking and is applied toward the final bill upon completion.
 
 ---
 
@@ -129,15 +137,14 @@ erDiagram
 
 ## 🏛 Architecture Overview
 
-The backend (`WebCarWash`) follows **Clean Architecture** & **DDD** principles, paired with a modular **React 19 + Vite** SPA (`EGSELHA_Fontend`).
-
-| Layer / Directory | Responsibility |
-| :--- | :--- |
-| `WebCarWash.Domain` | 22 Core Entities & 14 Domain Enums |
-| `WebCarWash.Application` | DTOs, Service Interfaces & Common Contracts |
-| `WebCarWash.Infrastructure` | EF Core 8 `DbContext`, Fluent Configurations, Repositories, JWT Security, SMTP & Migrations |
-| `WebCarWash.API` | ASP.NET Core 8 Web API Controllers, Swagger/OpenAPI, CORS & Dependency Injection |
-| `EGSELHA_Fontend` | React 19 + Vite 8 + Tailwind CSS 3.4 + Leaflet Maps SPA |
+```mermaid
+flowchart TB
+    FE["React 19 + Vite SPA\n(Customer • Technician • Admin)"] -->|HTTPS / JWT / OAuth| API["WebCarWash.API\n(ASP.NET Core 8 Controllers & Swagger)"]
+    API --> APP["WebCarWash.Application\n(DTOs & Service Contracts)"]
+    APP --> DOM["WebCarWash.Domain\n(22 Entities & 14 Enums)"]
+    API --> INF["WebCarWash.Infrastructure\n(EF Core 8 • Repositories • JWT • SMTP)"]
+    INF --> DB[("Microsoft SQL Server")]
+```
 
 <details>
 <summary><b>📁 Click to expand full Project Structure</b></summary>
@@ -145,7 +152,7 @@ The backend (`WebCarWash`) follows **Clean Architecture** & **DDD** principles, 
 ```bash
 EGHSELHA-main/
 ├── WebCarWash/
-│   ├── WebCarWash.Domain/          # Entities & Enums
+│   ├── WebCarWash.Domain/          # 22 Entities & 14 Enums
 │   ├── WebCarWash.Application/     # DTOs, Interfaces & Common
 │   ├── WebCarWash.Infrastructure/  # Data, Migrations, Repositories, Security & Services
 │   └── WebCarWash.API/             # Controllers (Auth, Customers, Technicians, Admins, Test)
