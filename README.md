@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚗 EGHSELHA · إغسلها
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E3A8A,100:38BDF8&height=160&section=header&text=EGHSELHA%20%C2%B7%20%D8%A5%D8%BA%D8%B3%D9%84%D9%87%D8%A7&fontSize=42&fontColor=ffffff&fontAlignY=38&desc=On-Demand%20%26%20Scheduled%20Mobile%20Car%20Wash%20Platform&descAlignY=62&descSize=16" width="100%" />
 
 <a href="https://github.com/Abdallah-ElMala/EGHSELHA">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=On-Demand+%26+Scheduled+Mobile+Car+Wash;Stop+Driving+to+the+Car+Wash.;Let+the+Car+Wash+Drive+to+You.;Built+with+.NET+8+%2B+React+19+%2B+SQL+Server" alt="Typing SVG" />
@@ -18,6 +18,10 @@
 
 <br/>
 
+<img src="https://skillicons.dev/icons?i=dotnet,cs,react,vite,tailwind,git,github" alt="Tech Stack" />
+
+<br/><br/>
+
 [**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
 
 </div>
@@ -25,6 +29,15 @@
 ---
 
 > **EGHSELHA** is a full-stack mobile car detailing platform built with **ASP.NET Core 8 (Clean Architecture)** and **React 19 + Vite**. It connects vehicle owners with certified, mobile-equipped technicians who travel directly to a customer's parked vehicle—handling live GPS dispatch, dynamic pricing, PhotoQA verification, on-site upsells, and admin oversight.
+
+---
+
+## ✨ Engineering Highlights
+
+- **Clean Architecture & DDD:** 4-layer .NET 8 solution (`Domain`, `Application`, `Infrastructure`, `API`) with **22 Entities** and **14 Enums**.
+- **Dual Authentication:** JWT Bearer tokens + **Google OAuth 2.0** with strict role-based routing (`Customer`, `Technician`, `Admin`).
+- **Live GPS & Interactive Maps:** Real-time technician coordinate broadcasting & **Leaflet** map pinning.
+- **Accountability & Trust:** Mandatory before/after **PhotoQA** uploads, on-site **InspectionUpsell** approval flow, and **Dispute** resolution.
 
 ---
 
@@ -270,4 +283,6 @@ npm run dev
 
 <div align="center">
   <sub>Built with ❤️ using ASP.NET Core 8 & React 19 • Ready for Vercel & MonsterASP.NET</sub>
+  <br/><br/>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E3A8A,100:38BDF8&height=100&section=footer" width="100%" />
 </div>
