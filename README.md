@@ -36,10 +36,20 @@
 
 </div>
 
-<!-- Replace with your actual screenshots or GIF -->
-| Customer Booking & Map | Technician Job Flow | Admin Dashboard |
-| :---: | :---: | :---: |
-| *Add screenshot here* | *Add screenshot here* | *Add screenshot here* |
+<br/>
+
+| Landing & Brand Experience | Treatment Menu & Pricing |
+| :---: | :---: |
+| <img src="docs/screenshots/01-landing.jpg" alt="Landing Page" width="100%"/> | <img src="docs/screenshots/02-services.jpg" alt="Treatment Menu" width="100%"/> |
+
+| Live GPS Van Tracking | Role-Based Onboarding |
+| :---: | :---: |
+| <img src="docs/screenshots/04-live-tracking.jpg" alt="Live GPS Tracking" width="100%"/> | <img src="docs/screenshots/03-register.jpg" alt="Create Account" width="100%"/> |
+
+<div align="center">
+  <b>Pay After Inspection</b><br/><br/>
+  <img src="docs/screenshots/05-payment.jpg" alt="Payment Flow" width="75%"/>
+</div>
 
 > [!TIP]
 > A local copy of the demo video is also included in the repository at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
@@ -175,6 +185,8 @@ EGHSELHA-main/
 │       │   └── admin/              # Dashboard, Bookings, Customers, Technicians, CatalogZones, Disputes, Payouts
 │       ├── routes/                 # Protected & role-based routing
 │       └── services/               # API client & endpoint wrappers
+├── docs/
+│   └── screenshots/                # README preview screenshots
 ├── app-mockup.html                 # Interactive UI/UX mockup
 └── run-all.bat                     # Windows 1-click launcher
 ```
