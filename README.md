@@ -13,13 +13,24 @@
 [![JWT Auth](https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
-[Architecture](#-architecture-overview) • [Portals & Features](#-three-portals-one-ecosystem) • [Pricing Engine](#-pricing-formula--business-rules) • [Quick Start](#-getting-started) • [API](#-api-endpoints)
+[**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
 
 </div>
 
 ---
 
 > **EGHSELHA** is a full-stack mobile car detailing platform built with **ASP.NET Core 8 (Clean Architecture)** and **React 19 + Vite**. It connects vehicle owners with certified, mobile-equipped technicians who travel directly to a customer's parked vehicle—handling live GPS dispatch, dynamic pricing, PhotoQA verification, on-site upsells, and admin oversight.
+
+---
+
+## 🎬 Demo & Preview
+
+<!-- Replace with your actual screenshots or GIF -->
+| Customer Booking & Map | Technician Job Flow | Admin Dashboard |
+| :---: | :---: | :---: |
+| *Add screenshot here* | *Add screenshot here* | *Add screenshot here* |
+
+> 🎥 A demo video is also included in the repository at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
 
 ---
 
@@ -93,13 +104,36 @@ $$\text{Final Price} = \Big[ \big(\text{Base Package Price} \times \text{Vehicle
 
 ---
 
+## 🗄️ Core Domain Model (ERD)
+
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ VEHICLE : owns
+    CUSTOMER ||--o{ BOOKING : places
+    VEHICLE ||--o{ BOOKING : "washed in"
+    SERVICE_PACKAGE ||--o{ BOOKING : defines
+    BOOKING ||--o{ BOOKING_ADDON : includes
+    ADDON ||--o{ BOOKING_ADDON : "added to"
+    TECHNICIAN ||--o{ BOOKING : fulfills
+    TECHNICIAN ||--o{ JOB_OFFER : receives
+    BOOKING ||--o{ PHOTO_QA : "verified by"
+    BOOKING ||--o{ INSPECTION_UPSELL : "has upsells"
+    BOOKING ||--o| PAYMENT : "paid via"
+    BOOKING ||--o| INVOICE : generates
+    BOOKING ||--o| REVIEW : "rated by"
+    BOOKING ||--o| DISPUTE : "may trigger"
+    TECHNICIAN ||--o{ PAYOUT : requests
+```
+
+---
+
 ## 🏛 Architecture Overview
 
 The backend (`WebCarWash`) follows **Clean Architecture** & **DDD** principles, paired with a modular **React 19 + Vite** SPA (`EGSELHA_Fontend`).
 
 | Layer / Directory | Responsibility |
 | :--- | :--- |
-| `WebCarWash.Domain` | 22 Core Entities (`Booking`, `Vehicle`, `PhotoQA`, `Dispute`, `Payout`, etc.) & 14 Domain Enums |
+| `WebCarWash.Domain` | 22 Core Entities & 14 Domain Enums |
 | `WebCarWash.Application` | DTOs, Service Interfaces & Common Contracts |
 | `WebCarWash.Infrastructure` | EF Core 8 `DbContext`, Fluent Configurations, Repositories, JWT Security, SMTP & Migrations |
 | `WebCarWash.API` | ASP.NET Core 8 Web API Controllers, Swagger/OpenAPI, CORS & Dependency Injection |
@@ -181,6 +215,13 @@ npm run dev
 
 </details>
 
+### 🔑 Demo Accounts (Local Development)
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@yourdomain.com` | *Configured in `AdminSeed`* |
+| **Customer** | `customer@eghselha.test` | *Register via UI or `/api/auth`* |
+| **Technician** | `tech@eghselha.test` | *Register & approve via Admin* |
+
 ---
 
 ## 📡 API Endpoints
@@ -192,6 +233,13 @@ npm run dev
 | `TechniciansController` | `/api/technicians` | Availability/GPS, Job Offers, Wash Lifecycle, PhotoQA, Upsells, Earnings |
 | `AdminsController` | `/api/admins` | Dashboard KPIs, Catalog/Zones, Technician Approval, Disputes, Payouts |
 | `TestController` | `/api/test` | Health & connectivity checks |
+
+---
+
+## 👥 Team & Contributors
+
+- **Abdallah ElMala** — *Lead Developer* ([GitHub](https://github.com/Abdallah-ElMala))
+<!-- Add other team members here -->
 
 ---
 
