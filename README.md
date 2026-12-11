@@ -274,10 +274,7 @@ npm run dev
 
 ---
 
-## 👥 Team & Contributors
 
-- **Abdallah ElMala** — *Lead Developer* ([GitHub](https://github.com/Abdallah-ElMala))
-<!-- Add other team members here -->
 
 ---
 
