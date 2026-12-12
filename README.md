@@ -253,6 +253,9 @@ npm run dev
 
 </details>
 
+> [!NOTE]
+> The backend automatically seeds initial catalog data (packages, add-ons, service zones) and demo accounts on startup so you can explore all three portals immediately.
+
 ### 🔑 Demo Accounts (Local Development)
 | Role | Email | Password |
 | :--- | :--- | :--- |
@@ -274,6 +277,16 @@ npm run dev
 
 ---
 
+## 👥 Contributors
+
+<a href="https://github.com/Abdallah-ElMala/EGHSELHA/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Abdallah-ElMala/EGHSELHA" />
+</a>
+
+---
+
 <div align="center">
   <sub>Built with ❤️ using ASP.NET Core 8 & React 19 • Ready for Vercel & MonsterASP.NET</sub>
+  <br/><br/>
+  <sub>If you found this project helpful, please consider giving it a ⭐!</sub>
 </div>
