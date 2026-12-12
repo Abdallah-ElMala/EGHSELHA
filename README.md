@@ -22,7 +22,7 @@
 
 <br/><br/>
 
-[**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
+[**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🏛 Architecture**](#-architecture-overview) • [**⚙️ Engineering**](#-engineering-decisions--challenges) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started) • [**🗺 Roadmap**](#-roadmap)
 
 </div>
 
@@ -164,6 +164,15 @@ erDiagram
 
 ---
 
+## ⚙️ Engineering Decisions & Challenges
+
+- **Clean Architecture & Separation of Concerns:** Isolating `Domain` (22 entities, 14 enums) from `Infrastructure` (EF Core 8, SMTP, JWT) keeps business rules testable and independent of database or framework changes.
+- **Backend-Authoritative Pricing:** All package multipliers, add-on subtotals, distance/surge fees, and subscription discounts are recalculated server-side on booking creation to prevent client-side price tampering.
+- **Job Offer Concurrency:** Technician job acceptance validates booking state atomically in the backend so multiple technicians cannot claim the same `PENDING` / `DEPOSIT_PAID` booking simultaneously.
+- **Accountability by Design:** Enforcing pre-wash and post-wash `PhotoQA` uploads, customer-approved `InspectionUpsell` requests, and a structured `Dispute` workflow protects both customers and technicians.
+
+---
+
 ## 🏛 Architecture Overview
 
 ```mermaid
@@ -253,6 +262,9 @@ npm run dev
 
 </details>
 
+> [!NOTE]
+> The backend automatically seeds initial catalog data (packages, add-ons, service zones) and demo accounts on startup so you can explore all three portals immediately.
+
 ### 🔑 Demo Accounts (Local Development)
 | Role | Email | Password |
 | :--- | :--- | :--- |
@@ -274,7 +286,12 @@ npm run dev
 
 ---
 
+## 🗺 Roadmap
 
+- [ ] **Real-Time WebSockets (SignalR):** Upgrade live GPS tracking and job offer notifications from polling to instant push updates.
+- [ ] **Payment Gateway Integration:** Connect Paymob / Stripe for live 200 EGP deposit processing and automated technician payouts.
+- [ ] **Docker Compose Setup:** Single-command `docker compose up` orchestration for SQL Server, .NET 8 API, and React frontend.
+- [ ] **Automated CI/CD & Testing:** GitHub Actions pipeline for backend unit/integration tests and frontend build verification.
 
 ---
 
