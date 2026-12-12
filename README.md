@@ -1,6 +1,4 @@
-<div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0284C7&height=180&section=header&text=EGHSELHA&fontSize=55&fontColor=FFFFFF&fontAlignY=38&desc=On-Demand%20%26%20Scheduled%20Mobile%20Car%20Wash&descAlignY=60&descSize=16" width="100%" alt="EGHSELHA Header Wave" />
+# 🚗 EGHSELHA · إغسلها
 
 <a href="https://github.com/Abdallah-ElMala/EGHSELHA">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=On-Demand+%26+Scheduled+Mobile+Car+Wash;Stop+Driving+to+the+Car+Wash.;Let+the+Car+Wash+Drive+to+You.;Built+with+.NET+8+%2B+React+19+%2B+SQL+Server" alt="Typing SVG" />
@@ -22,7 +20,7 @@
 
 <br/><br/>
 
-[**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🏛 Architecture**](#-architecture-overview) • [**⚙️ Engineering**](#-engineering-decisions--challenges) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started) • [**🗺 Roadmap**](#-roadmap)
+[**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
 
 </div>
 
@@ -150,4 +148,133 @@ erDiagram
     VEHICLE ||--o{ BOOKING : "washed in"
     SERVICE_PACKAGE ||--o{ BOOKING : defines
     BOOKING ||--o{ BOOKING_ADDON : includes
-    ADDON ||--o{
+    ADDON ||--o{ BOOKING_ADDON : "added to"
+    TECHNICIAN ||--o{ BOOKING : fulfills
+    TECHNICIAN ||--o{ JOB_OFFER : receives
+    BOOKING ||--o{ PHOTO_QA : "verified by"
+    BOOKING ||--o{ INSPECTION_UPSELL : "has upsells"
+    BOOKING ||--o| PAYMENT : "paid via"
+    BOOKING ||--o| INVOICE : generates
+    BOOKING ||--o| REVIEW : "rated by"
+    BOOKING ||--o| DISPUTE : "may trigger"
+    TECHNICIAN ||--o{ PAYOUT : requests
+```
+
+---
+
+## 🏛 Architecture Overview
+
+```mermaid
+flowchart TB
+    FE["React 19 + Vite SPA\n(Customer • Technician • Admin)"] -->|HTTPS / JWT / OAuth| API["WebCarWash.API\n(ASP.NET Core 8 Controllers & Swagger)"]
+    API --> APP["WebCarWash.Application\n(DTOs & Service Contracts)"]
+    APP --> DOM["WebCarWash.Domain\n(22 Entities & 14 Enums)"]
+    API --> INF["WebCarWash.Infrastructure\n(EF Core 8 • Repositories • JWT • SMTP)"]
+    INF --> DB[("Microsoft SQL Server")]
+```
+
+<details>
+<summary><b>📁 Click to expand full Project Structure</b></summary>
+
+```bash
+EGHSELHA-main/
+├── WebCarWash/
+│   ├── WebCarWash.Domain/          # 22 Entities & 14 Enums
+│   ├── WebCarWash.Application/     # DTOs, Interfaces & Common
+│   ├── WebCarWash.Infrastructure/  # Data, Migrations, Repositories, Security & Services
+│   └── WebCarWash.API/             # Controllers (Auth, Customers, Technicians, Admins, Test)
+├── EGSELHA_Fontend/
+│   ├── public/                     # Static assets & demo media
+│   └── src/
+│       ├── component/              # Reusable UI components
+│       ├── context/                # Auth, Customer & Technician Contexts
+│       ├── layouts/                # Role-based layouts
+│       ├── pages/
+│       │   ├── auth/               # Login, Register (Email + Google OAuth)
+│       │   ├── customer/           # Home, Dashboard, BookWash, Bookings, Vehicles, Profile, Reviews
+│       │   ├── technician/         # Dashboard, Jobs, JobDetails, Earnings, Notifications, Profile, Settings
+│       │   └── admin/              # Dashboard, Bookings, Customers, Technicians, CatalogZones, Disputes, Payouts
+│       ├── routes/                 # Protected & role-based routing
+│       └── services/               # API client & endpoint wrappers
+├── docs/
+│   └── screenshots/                # README preview screenshots
+├── app-mockup.html                 # Interactive UI/UX mockup
+└── run-all.bat                     # Windows 1-click launcher
+```
+
+</details>
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Node.js (v18+)](https://nodejs.org/) & `npm`
+- [Microsoft SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+
+### ⚡ 1-Click Launch (Windows)
+```bash
+run-all.bat
+```
+- **Frontend:** `http://localhost:5173`
+- **Backend Swagger:** `http://localhost:58300/swagger`
+
+### 🛠 Manual Setup
+
+<details>
+<summary><b>Backend & Frontend manual commands + Environment variables</b></summary>
+
+#### 1. Backend (`WebCarWash`)
+```bash
+cd WebCarWash/WebCarWash.API
+dotnet restore
+dotnet ef database update --project ../WebCarWash.Infrastructure
+dotnet run
+```
+
+#### 2. Frontend (`EGSELHA_Fontend`)
+```bash
+cd EGSELHA_Fontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+#### 3. Environment Configuration
+- **Frontend (`EGSELHA_Fontend/.env`):**
+  ```env
+  VITE_API_ORIGIN=http://localhost:58300
+  VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
+  ```
+- **Backend (`WebCarWash/WebCarWash.API/appsettings.json`):** See `appsettings.Production.example.json` for `ConnectionStrings`, `Jwt`, `AdminSeed`, `Smtp`, and `Cors`.
+
+</details>
+
+### 🔑 Demo Accounts (Local Development)
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@yourdomain.com` | *Configured in `AdminSeed`* |
+| **Customer** | `customer@eghselha.test` | *Register via UI or `/api/auth`* |
+| **Technician** | `tech@eghselha.test` | *Register & approve via Admin* |
+
+---
+
+## 📡 API Endpoints
+
+| Controller | Base Route | Responsibility |
+| :--- | :--- | :--- |
+| `AuthController` | `/api/auth` | Registration, Login, Google OAuth, JWT issuance |
+| `CustomersController` | `/api/customers` | Vehicles, Saved Addresses, Bookings, Upsell responses, Reviews |
+| `TechniciansController` | `/api/technicians` | Availability/GPS, Job Offers, Wash Lifecycle, PhotoQA, Upsells, Earnings |
+| `AdminsController` | `/api/admins` | Dashboard KPIs, Catalog/Zones, Technician Approval, Disputes, Payouts |
+| `TestController` | `/api/test` | Health & connectivity checks |
+
+---
+
+
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ using ASP.NET Core 8 & React 19 • Ready for Vercel & MonsterASP.NET</sub>
