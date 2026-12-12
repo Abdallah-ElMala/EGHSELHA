@@ -1,3 +1,5 @@
+<div align="center">
+
 # 🚗 EGHSELHA · إغسلها
 
 <a href="https://github.com/Abdallah-ElMala/EGHSELHA">
@@ -20,7 +22,7 @@
 
 <br/><br/>
 
-[**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🌐 Live Demo**](https://your-vercel-app.vercel.app) • [**📄 Swagger API**](https://your-api-url.tryasp.net/swagger) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
+[**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
 
 </div>
 
@@ -272,9 +274,6 @@ npm run dev
 
 ---
 
-
-
----
-
 <div align="center">
   <sub>Built with ❤️ using ASP.NET Core 8 & React 19 • Ready for Vercel & MonsterASP.NET</sub>
+</div>
