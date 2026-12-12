@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚗 EGHSELHA · إغسلها
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:0284C7,100:38BDF8&height=200&section=header&text=EGHSELHA%20%C2%B7%20%D8%A5%D8%BA%D8%B3%D9%84%D9%87%D8%A7&fontSize=48&fontColor=FFFFFF&fontAlignY=38&desc=On-Demand%20%26%20Scheduled%20Mobile%20Car%20Detailing%20Platform&descAlignY=60&descSize=16&animation=fadeIn" width="100%" alt="EGHSELHA Header Wave" />
 
 <a href="https://github.com/Abdallah-ElMala/EGHSELHA">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=On-Demand+%26+Scheduled+Mobile+Car+Wash;Stop+Driving+to+the+Car+Wash.;Let+the+Car+Wash+Drive+to+You.;Built+with+.NET+8+%2B+React+19+%2B+SQL+Server" alt="Typing SVG" />
@@ -297,4 +297,6 @@ npm run dev
 
 <div align="center">
   <sub>Built with ❤️ using ASP.NET Core 8 & React 19 • Ready for Vercel & MonsterASP.NET</sub>
+  <br/><br/>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:0284C7,100:38BDF8&height=110&section=footer" width="100%" alt="EGHSELHA Footer Wave" />
 </div>
