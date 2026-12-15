@@ -278,6 +278,18 @@ npm run dev
 
 ---
 
+## 📚 Documentation & Project Deliverables
+
+| Deliverable | Files |
+| :--- | :--- |
+| **Project Documentation (PDF)** | [docs/EGHSELHA_Project_Documentation.pdf](docs/EGHSELHA_Project_Documentation.pdf) |
+| **API Documentation (PDF & MD)** | [docs/EGHSELHA_API_Documentation.pdf](docs/EGHSELHA_API_Documentation.pdf) · [docs/EGHSELHA_API_Documentation.md](docs/EGHSELHA_API_Documentation.md) |
+| **Database Schema & ERD** | [database/Database_Schema.sql](database/Database_Schema.sql) · [database/Database_ERD.pdf](database/Database_ERD.pdf) |
+| **Presentation (PPTX & PDF)** | [presentation/EGHSELHA_Presentation.pptx](presentation/EGHSELHA_Presentation.pptx) · [presentation/EGHSELHA_Presentation.pdf](presentation/EGHSELHA_Presentation.pdf) |
+| **Website UI Mockup** | [presentation/EGHSELHA_Website_Mockup.jpg](presentation/EGHSELHA_Website_Mockup.jpg) |
+
+---
+
 ## 👥 Contributors
 
 <a href="https://github.com/Abdallah-ElMala/EGHSELHA/graphs/contributors">
