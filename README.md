@@ -1,58 +1,46 @@
-<div align="center">
-
-# 🚗 EGHSELHA · إغسلها
-
-<a href="https://github.com/Abdallah-ElMala/EGHSELHA">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=On-Demand+%26+Scheduled+Mobile+Car+Wash;Stop+Driving+to+the+Car+Wash.;Let+the+Car+Wash+Drive+to+You.;Built+with+.NET+8+%2B+React+19+%2B+SQL+Server" alt="Typing SVG" />
-</a>
-
-<br/>
-
-[![.NET 8.0](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![React 19](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-0F172A?style=for-the-badge&logo=tailwind-css&logoColor=38BDF8)](https://tailwindcss.com/)
-[![SQL Server](https://img.shields.io/badge/SQL_Server-CC292B?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
-[![JWT Auth](https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](https://opensource.org/licenses/MIT)
-
-<br/>
-
-<img src="https://skillicons.dev/icons?i=dotnet,cs,react,vite,tailwind,git,github" alt="Tech Stack" />
-
-<br/><br/>
-
-[**🌐 Live Demo**](https://eghselha.vercel.app/) • [**🎬 Watch Demo**](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link) • [**🏛 Architecture**](#-architecture-overview) • [**💰 Pricing**](#-pricing-formula--business-rules) • [**🚀 Quick Start**](#-getting-started)
-
-</div>
-
----
-
-> **EGHSELHA** is a full-stack mobile car detailing platform built with **ASP.NET Core 8 (Clean Architecture)** and **React 19 + Vite**. It connects vehicle owners with certified, mobile-equipped technicians who travel directly to a customer's parked vehicle—handling live GPS dispatch, dynamic pricing, PhotoQA verification, on-site upsells, and admin oversight.
-
----
-
-## ✨ Engineering Highlights
-
-- **Clean Architecture & DDD:** 4-layer .NET 8 solution (`Domain`, `Application`, `Infrastructure`, `API`) with **22 Entities** and **14 Enums**.
-- **Dual Authentication:** JWT Bearer tokens + **Google OAuth 2.0** with strict role-based routing (`Customer`, `Technician`, `Admin`).
-- **Live GPS & Interactive Maps:** Real-time technician coordinate broadcasting & **Leaflet** map pinning.
-- **Accountability & Trust:** Mandatory before/after **PhotoQA** uploads, on-site **InspectionUpsell** approval flow, and **Dispute** resolution.
-
----
-
-## 🎬 Demo & Preview
+<a name="top"></a>
 
 <div align="center">
 
-[![Live Website](https://img.shields.io/badge/🌐_Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://eghselha.vercel.app/)
-[![Watch Full Demo Video](https://img.shields.io/badge/▶_Watch_Full_Demo_Video-Google_Drive-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link)
+<img src="./eghselha-hero.svg" alt="EGHSELHA — Mobile Automotive Atelier" width="100%" />
+
+<p>
+  <a href="https://eghselha.vercel.app/">
+    <img src="https://img.shields.io/badge/Live_Demo-eghselha.vercel.app-C59B43?style=for-the-badge&labelColor=181614&logo=vercel&logoColor=F7F5F0" alt="Live Demo" />
+  </a>
+  &nbsp;
+  <a href="https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link">
+    <img src="https://img.shields.io/badge/Watch_Film-Full_Demo-181614?style=for-the-badge&labelColor=26211B&logo=googledrive&logoColor=E0BA63" alt="Watch Demo" />
+  </a>
+  &nbsp;
+  <img src="https://img.shields.io/badge/.NET_8-Clean_Arch-181614?style=for-the-badge&labelColor=26211B&logo=dotnet&logoColor=E0BA63" alt=".NET 8" />
+  &nbsp;
+  <img src="https://img.shields.io/badge/React_19-Vite_8-181614?style=for-the-badge&labelColor=26211B&logo=react&logoColor=E0BA63" alt="React 19" />
+  &nbsp;
+  <img src="https://img.shields.io/badge/SQL_Server-EF_Core-181614?style=for-the-badge&labelColor=26211B&logo=microsoftsqlserver&logoColor=E0BA63" alt="SQL Server" />
+</p>
+
+<p>
+  <sub>
+    <a href="#experience">Experience</a> &nbsp;·&nbsp;
+    <a href="#lifecycle">Lifecycle</a> &nbsp;·&nbsp;
+    <a href="#portals">Three Portals</a> &nbsp;·&nbsp;
+    <a href="#architecture">Architecture &amp; API</a> &nbsp;·&nbsp;
+    <a href="#getting-started">Getting Started</a> &nbsp;·&nbsp;
+    <a href="#deliverables">Deliverables</a>
+  </sub>
+</p>
 
 </div>
 
-<br/>
+> **EGHSELHA (إغسلها)** is a full-stack mobile car detailing platform built with **ASP.NET Core 8 (Clean Architecture)** and **React 19 + Vite**. Self-contained mobile vans travel directly to a customer's parked vehicle — handling live GPS dispatch, dynamic pricing, pre/post-wash **PhotoQA**, on-site **InspectionUpsell** approvals, and full admin oversight.
 
-| Landing & Brand Experience | Treatment Menu & Pricing |
+---
+
+<a name="experience"></a>
+<img src="./eghselha-ch-01.svg" alt="01 · The Experience & Demo" width="100%" />
+
+| Landing &amp; Brand Experience | Treatment Menu &amp; Pricing |
 | :---: | :---: |
 | <img src="docs/screenshots/01-landing.jpg" alt="Landing Page" width="100%"/> | <img src="docs/screenshots/02-services.jpg" alt="Treatment Menu" width="100%"/> |
 
@@ -61,16 +49,17 @@
 | <img src="docs/screenshots/04-live-tracking.jpg" alt="Live GPS Tracking" width="100%"/> | <img src="docs/screenshots/03-register.jpg" alt="Create Account" width="100%"/> |
 
 <div align="center">
-  <b>Pay After Inspection</b><br/><br/>
-  <img src="docs/screenshots/05-payment.jpg" alt="Payment Flow" width="75%"/>
+  <sub><b>Pay After Inspection</b> — Card, in-app wallet, or cash</sub><br/><br/>
+  <img src="docs/screenshots/05-payment.jpg" alt="Payment Flow" width="76%"/>
 </div>
 
 > [!TIP]
-> A local copy of the demo video is also included in the repository at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
+> A local copy of the demo film is included at [`EGSELHA_Fontend/public/eghselha-demo.mp4`](EGSELHA_Fontend/public/eghselha-demo.mp4).
 
 ---
 
-## 🔄 How It Works (Booking Lifecycle)
+<a name="lifecycle"></a>
+<img src="./eghselha-ch-02.svg" alt="02 · Booking Lifecycle" width="100%" />
 
 ```mermaid
 flowchart LR
@@ -84,38 +73,36 @@ flowchart LR
 
 ---
 
-## 🎭 Three Portals. One Ecosystem.
+<a name="portals"></a>
+<img src="./eghselha-ch-03.svg" alt="03 · Three Portals · One Ecosystem" width="100%" />
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
 ### 🧼 Customer Portal
-- **Virtual Garage**: Save vehicles (`Sedan`, `SUV`, `Truck/Van`) & parking spots with gate notes.
-- **Smart Booking**: Interactive **Leaflet** map, utility checks, & live price calculator.
-- **Live Tracking**: Real-time status from `PENDING` to `COMPLETED`.
-- **On-Site Upsells**: Approve or decline technician extra-charge requests.
-- **Reviews & Loyalty**: Rate, tip, and earn loyalty points.
+- **Virtual Garage:** Save vehicles (`Sedan`, `SUV`, `Truck/Van`) & parking spots with gate notes.
+- **Smart Booking:** Interactive **Leaflet** map, utility checks, & live price calculator.
+- **Live Tracking:** Real-time status updates from `PENDING` to `COMPLETED`.
+- **Trust & Control:** Approve/decline on-site upsells, review PhotoQA, and pay after inspection.
 
 </td>
 <td width="33%" valign="top">
 
-### 🧰 Technician Portal
-- **GPS Availability**: Go online/offline with live coordinate broadcasting.
-- **Job Offers**: Accept or reject incoming wash requests in real time.
-- **Guided Workflow**: `On The Way` ➔ `Arrived` ➔ `Start Wash` ➔ `Completed`.
-- **PhotoQA**: Mandatory before & after wash photo verification.
-- **Earnings & Payouts**: Track completed jobs, tips, and payout requests.
+### 🚐 Technician Portal
+- **Availability & GPS:** Toggle online status and broadcast live coordinates.
+- **Job Dispatch:** Accept/manage assigned bookings with full gate & vehicle notes.
+- **Accountability:** Mandatory before & after **PhotoQA** uploads.
+- **Earnings:** Track completed jobs, payouts, notifications, and profile settings.
 
 </td>
 <td width="33%" valign="top">
 
 ### 🛡️ Admin Portal
-- **Operations KPIs**: Monitor revenue, active bookings, and platform health.
-- **Tech Onboarding**: Review `TechnicianApplication` & `TechnicianDocument` files.
-- **Catalog & Zones**: Manage `ServicePackage`, `AddOn` pricing, & `ServiceZone` areas.
-- **Disputes**: Resolve customer/technician disputes fairly.
-- **Payouts**: Approve and track technician payout disbursements.
+- **Operations Dashboard:** Real-time KPIs, booking pipeline, and revenue overview.
+- **Catalog & Zones:** Manage service packages, add-ons, pricing, and coverage zones.
+- **Verification:** Approve/manage technicians and customer accounts.
+- **Resolution:** Handle disputes, refunds, and technician payouts.
 
 </td>
 </tr>
@@ -123,85 +110,38 @@ flowchart LR
 
 ---
 
-## 💰 Pricing Formula & Business Rules
+<a name="architecture"></a>
+<img src="./eghselha-ch-04.svg" alt="04 · Architecture & API" width="100%" />
 
-$$\text{Final Price} = \Big[ \big(\text{Base Package Price} \times \text{Vehicle Multiplier}\big) + \text{Add-Ons Subtotal} + \big(\text{Distance Fee} \times \text{Surge Multiplier}\big) \Big] \times \text{Plan Discount}$$
+- **Clean Architecture & DDD:** 4-layer .NET 8 solution (`Domain`, `Application`, `Infrastructure`, `API`) with **22 Entities** and **14 Enums**.
+- **Dual Authentication:** JWT Bearer tokens + **Google OAuth 2.0** with strict role-based routing (`Customer`, `Technician`, `Admin`).
+- **Live GPS & Maps:** Real-time coordinate broadcasting & **Leaflet** map pinning.
 
-| Package | Base Price | Duration | Utilities Required | Highlights |
-| :--- | :---: | :---: | :--- | :--- |
-| **Basic Wash** | **200 EGP** | 30 min | Water | Snow Foam, Pressure Rinse, Glass & Tire Gloss |
-| **Premium Wash** | **350 EGP** | 60 min | None (Waterless/Eco) | Cabin Vacuum, Dashboard Dressing, Spray Wax Sealant |
-| **Deep Clean** | **500 EGP** | 90 min | Water + Electricity | Steam Upholstery Extraction, AC Sanitizing |
-| **Ultimate Detail** | **700 EGP** | 140 min | Water + Elec + Garage | Clay Bar Decontamination, Machine Polish, 6-Mo Ceramic |
-
-- **Vehicle Multipliers:** `Sedan (1.0×)` • `SUV / Crossover (1.25×)` • `Truck / Van (1.50×)`
-- **Plan Discounts:** `One-Time (0%)` • `Weekly Subscription (10% OFF)` • `Monthly Subscription (15% OFF)`
-
-> [!IMPORTANT]
-> A mandatory **200 EGP** upfront deposit is required to confirm any booking and is applied toward the final bill upon completion.
-
----
-
-## 🗄️ Core Domain Model (ERD)
-
-```mermaid
-erDiagram
-    CUSTOMER ||--o{ VEHICLE : owns
-    CUSTOMER ||--o{ BOOKING : places
-    VEHICLE ||--o{ BOOKING : "washed in"
-    SERVICE_PACKAGE ||--o{ BOOKING : defines
-    BOOKING ||--o{ BOOKING_ADDON : includes
-    ADDON ||--o{ BOOKING_ADDON : "added to"
-    TECHNICIAN ||--o{ BOOKING : fulfills
-    TECHNICIAN ||--o{ JOB_OFFER : receives
-    BOOKING ||--o{ PHOTO_QA : "verified by"
-    BOOKING ||--o{ INSPECTION_UPSELL : "has upsells"
-    BOOKING ||--o| PAYMENT : "paid via"
-    BOOKING ||--o| INVOICE : generates
-    BOOKING ||--o| REVIEW : "rated by"
-    BOOKING ||--o| DISPUTE : "may trigger"
-    TECHNICIAN ||--o{ PAYOUT : requests
-```
-
----
-
-## 🏛 Architecture Overview
-
-```mermaid
-flowchart TB
-    FE["React 19 + Vite SPA\n(Customer • Technician • Admin)"] -->|HTTPS / JWT / OAuth| API["WebCarWash.API\n(ASP.NET Core 8 Controllers & Swagger)"]
-    API --> APP["WebCarWash.Application\n(DTOs & Service Contracts)"]
-    APP --> DOM["WebCarWash.Domain\n(22 Entities & 14 Enums)"]
-    API --> INF["WebCarWash.Infrastructure\n(EF Core 8 • Repositories • JWT • SMTP)"]
-    INF --> DB[("Microsoft SQL Server")]
-```
+| Controller | Base Route | Responsibility |
+| :--- | :--- | :--- |
+| `AuthController` | `/api/auth` | Registration, Login, Google OAuth, JWT issuance |
+| `CustomersController` | `/api/customers` | Vehicles, Saved Addresses, Bookings, Upsell responses, Reviews |
+| `TechniciansController` | `/api/technicians` | Availability/GPS, Job Offers, Wash Lifecycle, PhotoQA, Upsells, Earnings |
+| `AdminsController` | `/api/admins` | Dashboard KPIs, Catalog/Zones, Technician Approval, Disputes, Payouts |
+| `TestController` | `/api/test` | Health & connectivity checks |
 
 <details>
-<summary><b>📁 Click to expand full Project Structure</b></summary>
+<summary><b>📂 Repository Structure</b> (click to expand)</summary>
+<br/>
 
-```bash
-EGHSELHA-main/
+```text
+EGHSELHA/
 ├── WebCarWash/
 │   ├── WebCarWash.Domain/          # 22 Entities & 14 Enums
-│   ├── WebCarWash.Application/     # DTOs, Interfaces & Common
+│   ├── WebCarWash.Application/     # Business logic, DTOs & Interfaces
 │   ├── WebCarWash.Infrastructure/  # Data, Migrations, Repositories, Security & Services
 │   └── WebCarWash.API/             # Controllers (Auth, Customers, Technicians, Admins, Test)
 ├── EGSELHA_Fontend/
 │   ├── public/                     # Static assets & demo media
-│   └── src/
-│       ├── component/              # Reusable UI components
-│       ├── context/                # Auth, Customer & Technician Contexts
-│       ├── layouts/                # Role-based layouts
-│       ├── pages/
-│       │   ├── auth/               # Login, Register (Email + Google OAuth)
-│       │   ├── customer/           # Home, Dashboard, BookWash, Bookings, Vehicles, Profile, Reviews
-│       │   ├── technician/         # Dashboard, Jobs, JobDetails, Earnings, Notifications, Profile, Settings
-│       │   └── admin/              # Dashboard, Bookings, Customers, Technicians, CatalogZones, Disputes, Payouts
-│       ├── routes/                 # Protected & role-based routing
-│       └── services/               # API client & endpoint wrappers
-├── docs/
-│   └── screenshots/                # README preview screenshots
-├── app-mockup.html                 # Interactive UI/UX mockup
+│   └── src/                        # React 19 + Vite + Tailwind (customer, technician, admin)
+├── database/                       # SQL Schema & ERD
+├── docs/                           # PDFs, API docs & preview screenshots
+├── presentation/                   # PPTX, PDF & website mockup
 └── run-all.bat                     # Windows 1-click launcher
 ```
 
@@ -209,24 +149,21 @@ EGHSELHA-main/
 
 ---
 
-## 🚀 Getting Started
+<a name="getting-started"></a>
+<img src="./eghselha-ch-05.svg" alt="05 · Getting Started" width="100%" />
 
 ### Prerequisites
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Node.js (v18+)](https://nodejs.org/) & `npm`
-- [Microsoft SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) · [Node.js (v18+)](https://nodejs.org/) · [Microsoft SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
 
 ### ⚡ 1-Click Launch (Windows)
 ```bash
 run-all.bat
 ```
-- **Frontend:** `http://localhost:5173`
-- **Backend Swagger:** `http://localhost:58300/swagger`
-
-### 🛠 Manual Setup
+- **Frontend:** `http://localhost:5173` &nbsp;·&nbsp; **Backend Swagger:** `http://localhost:58300/swagger`
 
 <details>
-<summary><b>Backend & Frontend manual commands + Environment variables</b></summary>
+<summary><b>🛠 Manual Setup &amp; Environment Variables</b> (click to expand)</summary>
+<br/>
 
 #### 1. Backend (`WebCarWash`)
 ```bash
@@ -244,20 +181,14 @@ cp .env.example .env
 npm run dev
 ```
 
-#### 3. Environment Configuration
-- **Frontend (`EGSELHA_Fontend/.env`):**
-  ```env
-  VITE_API_ORIGIN=http://localhost:58300
-  VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
-  ```
-- **Backend (`WebCarWash/WebCarWash.API/appsettings.json`):** See `appsettings.Production.example.json` for `ConnectionStrings`, `Jwt`, `AdminSeed`, `Smtp`, and `Cors`.
+- **Frontend (`.env`):** `VITE_API_ORIGIN=http://localhost:58300`, `VITE_GOOGLE_CLIENT_ID=...`
+- **Backend (`appsettings.json`):** See `appsettings.Production.example.json` for `ConnectionStrings`, `Jwt`, `AdminSeed`, `Smtp`, and `Cors`.
 
 </details>
 
 > [!NOTE]
-> The backend automatically seeds initial catalog data (packages, add-ons, service zones) and demo accounts on startup so you can explore all three portals immediately.
+> The backend automatically seeds initial catalog data (packages, add-ons, service zones) and demo accounts on startup.
 
-### 🔑 Demo Accounts (Local Development)
 | Role | Email | Password |
 | :--- | :--- | :--- |
 | **Admin** | `admin@yourdomain.com` | *Configured in `AdminSeed`* |
@@ -266,19 +197,8 @@ npm run dev
 
 ---
 
-## 📡 API Endpoints
-
-| Controller | Base Route | Responsibility |
-| :--- | :--- | :--- |
-| `AuthController` | `/api/auth` | Registration, Login, Google OAuth, JWT issuance |
-| `CustomersController` | `/api/customers` | Vehicles, Saved Addresses, Bookings, Upsell responses, Reviews |
-| `TechniciansController` | `/api/technicians` | Availability/GPS, Job Offers, Wash Lifecycle, PhotoQA, Upsells, Earnings |
-| `AdminsController` | `/api/admins` | Dashboard KPIs, Catalog/Zones, Technician Approval, Disputes, Payouts |
-| `TestController` | `/api/test` | Health & connectivity checks |
-
----
-
-## 📚 Documentation & Project Deliverables
+<a name="deliverables"></a>
+<img src="./eghselha-ch-06.svg" alt="06 · Deliverables & Team" width="100%" />
 
 | Deliverable | Files |
 | :--- | :--- |
@@ -288,18 +208,20 @@ npm run dev
 | **Presentation (PPTX & PDF)** | [presentation/EGHSELHA_Presentation.pptx](presentation/EGHSELHA_Presentation.pptx) · [presentation/EGHSELHA_Presentation.pdf](presentation/EGHSELHA_Presentation.pdf) |
 | **Website UI Mockup** | [presentation/EGHSELHA_Website_Mockup.jpg](presentation/EGHSELHA_Website_Mockup.jpg) |
 
----
-
-## 👥 Contributors
-
-<a href="https://github.com/Abdallah-ElMala/EGHSELHA/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Abdallah-ElMala/EGHSELHA" />
-</a>
-
----
+### 👥 Contributors
 
 <div align="center">
-  <sub>Built with ❤️ using ASP.NET Core 8 & React 19 • Ready for Vercel & MonsterASP.NET</sub>
-  <br/><br/>
-  <sub>If you found this project helpful, please consider giving it a ⭐!</sub>
+
+<a href="https://github.com/Abdallah-ElMala/EGHSELHA/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Abdallah-ElMala/EGHSELHA" alt="Contributors" />
+</a>
+
+<br/><br/>
+
+<img src="./eghselha-footer.svg" alt="EGHSELHA — A private studio on wheels" width="100%" />
+
+<br/>
+
+<a href="#top"><sub>↑ Back to Top</sub></a>
+
 </div>
