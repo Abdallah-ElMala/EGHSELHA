@@ -1,6 +1,6 @@
 <a name="top"></a>
 <div align="center">
-<img src="./eghselha-hero.svg" alt="EGHSELHA — Mobile Automotive Atelier" width="100%"><img src="./eghselha-story.svg" alt="EGHSELHA — Value Pillars & Domain Metrics" width="100%"><img src="./eghselha-lifecycle.svg" alt="EGHSELHA — Animated Booking Lifecycle" width="100%"><img src="./eghselha-portals.svg" alt="EGHSELHA — Three Portals: Customer, Technician, Admin" width="100%"><img src="./eghselha-arch.svg" alt="EGHSELHA — 4-Layer Clean Architecture" width="100%"><img src="./eghselha-footer.svg" alt="EGHSELHA — A private studio on wheels" width="100%">
+<img src="./assets/eghselha-hero.svg" alt="EGHSELHA — Mobile Automotive Atelier" width="100%"><img src="./assets/eghselha-story.svg" alt="EGHSELHA — Value Pillars & Domain Metrics" width="100%"><img src="./assets/eghselha-lifecycle.svg" alt="EGHSELHA — Animated Booking Lifecycle" width="100%"><img src="./assets/eghselha-portals.svg" alt="EGHSELHA — Three Portals: Customer, Technician, Admin" width="100%"><img src="./assets/eghselha-arch.svg" alt="EGHSELHA — 4-Layer Clean Architecture" width="100%"><img src="./assets/eghselha-footer.svg" alt="EGHSELHA — A private studio on wheels" width="100%">
 <br/>
 <p><sub><a href="https://eghselha.vercel.app/"><b>🌐 Live Demo (eghselha.vercel.app)</b></a> &nbsp;·&nbsp; <a href="https://drive.google.com/file/d/1cKFdiFG4ARXTI-QmEt6-MHNfZxSqBXdj/view?usp=drive_link"><b>🎬 Watch Full Film</b></a> &nbsp;·&nbsp; <a href="EGSELHA_Fontend/public/eghselha-demo.mp4"><b>Local Video</b></a></sub></p>
 </div>
