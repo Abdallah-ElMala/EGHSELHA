@@ -1,0 +1,23 @@
+<svg width="900" height="118" viewBox="0 0 900 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141210"/>
+      <stop offset="100%" stop-color="#241F1A"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .serif { font-family: Georgia, 'Times New Roman', serif; }
+    .sans  { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+  <rect x="6" y="6" width="888" height="106" rx="20" fill="url(#fBg)" stroke="#C59B43" stroke-opacity="0.38" stroke-width="1.2"/>
+  <rect x="434" y="20" width="32" height="32" rx="8" fill="#F7F5F0"/>
+  <text x="450" y="43" text-anchor="middle" class="sans" font-size="20" font-weight="800" fill="#181614">e</text>
+  <circle cx="459" cy="29" r="2.2" fill="#C59B43"/>
+  <text x="450" y="76" text-anchor="middle" class="serif" font-size="17" font-style="italic" fill="#F7F5F0">
+    "Not a rushed street wash. A private studio on wheels."
+  </text>
+  <text x="450" y="98" text-anchor="middle" class="mono" font-size="10" letter-spacing="2.2" fill="#C59B43">
+    EGHSELHA  ·  MOBILE AUTO DETAILING  ·  EGYPT 2026
+  </text>
+</svg>
