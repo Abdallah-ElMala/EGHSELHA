@@ -1,0 +1,26 @@
+<svg width="900" height="215" viewBox="0 0 900 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>.serif { font-family: Georgia, 'Times New Roman', serif; } .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; } .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }</style>
+  <rect x="8" y="0" width="884" height="215" fill="#171411"/><line x1="8" y1="0" x2="8" y2="215" stroke="#C59B43" stroke-opacity="0.38" stroke-width="1.3"/><line x1="892" y1="0" x2="892" y2="215" stroke="#C59B43" stroke-opacity="0.38" stroke-width="1.3"/><line x1="8" y1="0.5" x2="892" y2="0.5" stroke="#C59B43" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="48" y="36" class="mono" font-size="10" letter-spacing="2.2" fill="#C59B43">02  ·  THREE PORTALS  ·  ONE ECOSYSTEM</text>
+
+  <rect x="46" y="54" width="258" height="140" rx="16" fill="#1F1B17" stroke="#C59B43" stroke-opacity="0.32"/>
+  <text x="68" y="84" class="serif" font-size="18" fill="#E0BA63">Customer</text>
+  <text x="68" y="108" class="sans" font-size="12" fill="#F7F5F0">· Virtual garage &amp; gate notes</text>
+  <text x="68" y="128" class="sans" font-size="12" fill="#CFC9BE">· Leaflet map &amp; live pricing</text>
+  <text x="68" y="148" class="sans" font-size="12" fill="#CFC9BE">· Approve upsells &amp; PhotoQA</text>
+  <text x="68" y="168" class="sans" font-size="12" fill="#9E9689">· Invoices &amp; loyalty points</text>
+
+  <rect x="321" y="54" width="258" height="140" rx="16" fill="#1F1B17" stroke="#C59B43" stroke-opacity="0.32"/>
+  <text x="343" y="84" class="serif" font-size="18" fill="#E0BA63">Technician</text>
+  <text x="343" y="108" class="sans" font-size="12" fill="#F7F5F0">· Availability &amp; GPS broadcast</text>
+  <text x="343" y="128" class="sans" font-size="12" fill="#CFC9BE">· Job dispatch &amp; gate notes</text>
+  <text x="343" y="148" class="sans" font-size="12" fill="#CFC9BE">· Mandatory before/after QA</text>
+  <text x="343" y="168" class="sans" font-size="12" fill="#9E9689">· Earnings &amp; payout tracker</text>
+
+  <rect x="596" y="54" width="258" height="140" rx="16" fill="#1F1B17" stroke="#C59B43" stroke-opacity="0.32"/>
+  <text x="618" y="84" class="serif" font-size="18" fill="#E0BA63">Admin</text>
+  <text x="618" y="108" class="sans" font-size="12" fill="#F7F5F0">· Live KPIs &amp; booking pipeline</text>
+  <text x="618" y="128" class="sans" font-size="12" fill="#CFC9BE">· Packages, add-ons &amp; zones</text>
+  <text x="618" y="148" class="sans" font-size="12" fill="#CFC9BE">· Verify &amp; approve technicians</text>
+  <text x="618" y="168" class="sans" font-size="12" fill="#9E9689">· Disputes, refunds &amp; payouts</text>
+</svg>
